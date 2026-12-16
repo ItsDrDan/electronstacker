@@ -1,6 +1,6 @@
 # Electron Stacker! art brief
 
-**Status (2026-12-16): no pictures yet.** The game works without any of them. It draws its own logo and shows emoji on the badges and mode tiles. When a picture arrives, I wire it in; missing pictures keep the current look.
+**Status (2026-12-16): all 34 pictures made in ChatGPT and wired in (v1.1).** Nineteen came as full-size files. The 13 badges, `scene-graduate` and `bg-hotel` came on one 1536 × 1024 sheet after ChatGPT's picture limit ran out, so they were cut from it: the badges are fine at 256 px, but `scene-graduate` (about 530 px wide) and `bg-hotel` (about 460 px wide) are small. Remaking those two at full size is optional. Any missing picture falls back to the old look.
 
 **34 pictures in all:**
 - A. Logo and share picture: 2
