@@ -1,0 +1,211 @@
+/* Electron Stacker chemistry check: node tools/check.js [index.html]
+   Loads the CORE block (between CORE-START and CORE-END) and checks:
+   1. the engine is still the same as periodictrends/index.html (if that clone sits next to this repo)
+   2. every configuration against a hand-checked list (atoms H–Xe used in play, ions), full and noble-gas shorthand
+   3. shortC (counts → shorthand) gives the same text as cfgText for every species in play
+   4. playing every species with the right moves ends on the right configuration with the right number of unpaired electrons
+   5. random taps: the rules only ever accept moves that end on a correct orbital diagram (200 runs per species)
+   6. each rule explains itself: hand-made boards give the right slip (4s before 3d, Hund, Pauli, exceptions, 4s leave first…)
+   7. Pick the configuration: 4 different choices, the right one is there, every wrong one has a reason and is really wrong
+   8. levels: every species parses, fits its level's rows, and no level uses an exception the class does not teach */
+const fs = require('fs'), path = require('path');
+const file = process.argv[2] || path.join(__dirname, '..', 'index.html');
+const src = fs.readFileSync(file, 'utf8');
+const core = src.split('/*CORE-START*/')[1].split('/*CORE-END*/')[0];
+const K = new Function(core + '\nreturn {ORD,EXC,neutralCfg,ionCfg,cfgText,SUBS,SUB,sp,autoCore,shortC,fullC,plain,emptyBoard,counts,fillCounts,unpaired,total,nextAdd,removeFrom,place,takeOut,judgeAdd,judgeRemove,hintAdd,hintRemove,setup,rowsFor,configQ,coreQ,LEARN,STACK,RUSH_POOL,levelsFor,CLASS_EXC,NOT_PLAYED,coreRows,cnt};')();
+let fails = 0, n = 0; const bad = m => { fails++; if (fails < 60) console.log('  ✗ ' + m); };
+const ok = (c, m) => { n++; if (!c) bad(m); };
+
+console.log('1. Engine matches periodictrends');
+const pt = path.join(__dirname, '..', '..', 'periodictrends', 'index.html');
+if (fs.existsSync(pt)) {
+  const p = fs.readFileSync(pt, 'utf8'), a = p.indexOf('const ORD='), b = p.indexOf('function zeff(');
+  const P = new Function(p.slice(a, b) + '\nreturn {neutralCfg,ionCfg,cfgText};')();
+  for (let Z = 1; Z <= 54; Z++) for (let q = -3; q <= 3; q++) { if (Z - q < 1) continue; ok(P.cfgText(Z, q) === K.cfgText(Z, q), `Z=${Z} q=${q}: ${P.cfgText(Z, q)} vs ${K.cfgText(Z, q)}`); }
+} else console.log('  (periodictrends clone not found: skipped)');
+
+console.log('2. Hand-checked configurations');
+/* written out by hand from the Diagonal Method + the class exceptions; [unpaired electrons] */
+const HAND = `H 1s1 | 1s1 | 1
+He 1s2 | 1s2 | 0
+Li 1s2 2s1 | [He]2s1 | 1
+Be 1s2 2s2 | [He]2s2 | 0
+B 1s2 2s2 2p1 | [He]2s2 2p1 | 1
+C 1s2 2s2 2p2 | [He]2s2 2p2 | 2
+N 1s2 2s2 2p3 | [He]2s2 2p3 | 3
+O 1s2 2s2 2p4 | [He]2s2 2p4 | 2
+F 1s2 2s2 2p5 | [He]2s2 2p5 | 1
+Ne 1s2 2s2 2p6 | [He]2s2 2p6 | 0
+Na 1s2 2s2 2p6 3s1 | [Ne]3s1 | 1
+Mg 1s2 2s2 2p6 3s2 | [Ne]3s2 | 0
+Al 1s2 2s2 2p6 3s2 3p1 | [Ne]3s2 3p1 | 1
+Si 1s2 2s2 2p6 3s2 3p2 | [Ne]3s2 3p2 | 2
+P 1s2 2s2 2p6 3s2 3p3 | [Ne]3s2 3p3 | 3
+S 1s2 2s2 2p6 3s2 3p4 | [Ne]3s2 3p4 | 2
+Cl 1s2 2s2 2p6 3s2 3p5 | [Ne]3s2 3p5 | 1
+Ar 1s2 2s2 2p6 3s2 3p6 | [Ne]3s2 3p6 | 0
+K 1s2 2s2 2p6 3s2 3p6 4s1 | [Ar]4s1 | 1
+Ca 1s2 2s2 2p6 3s2 3p6 4s2 | [Ar]4s2 | 0
+Sc 1s2 2s2 2p6 3s2 3p6 4s2 3d1 | [Ar]4s2 3d1 | 1
+Ti 1s2 2s2 2p6 3s2 3p6 4s2 3d2 | [Ar]4s2 3d2 | 2
+V 1s2 2s2 2p6 3s2 3p6 4s2 3d3 | [Ar]4s2 3d3 | 3
+Cr 1s2 2s2 2p6 3s2 3p6 4s1 3d5 | [Ar]4s1 3d5 | 6
+Mn 1s2 2s2 2p6 3s2 3p6 4s2 3d5 | [Ar]4s2 3d5 | 5
+Fe 1s2 2s2 2p6 3s2 3p6 4s2 3d6 | [Ar]4s2 3d6 | 4
+Co 1s2 2s2 2p6 3s2 3p6 4s2 3d7 | [Ar]4s2 3d7 | 3
+Ni 1s2 2s2 2p6 3s2 3p6 4s2 3d8 | [Ar]4s2 3d8 | 2
+Cu 1s2 2s2 2p6 3s2 3p6 4s1 3d10 | [Ar]4s1 3d10 | 1
+Zn 1s2 2s2 2p6 3s2 3p6 4s2 3d10 | [Ar]4s2 3d10 | 0
+Ga 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p1 | [Ar]4s2 3d10 4p1 | 1
+Ge 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p2 | [Ar]4s2 3d10 4p2 | 2
+As 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p3 | [Ar]4s2 3d10 4p3 | 3
+Se 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p4 | [Ar]4s2 3d10 4p4 | 2
+Br 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p5 | [Ar]4s2 3d10 4p5 | 1
+Kr 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 | [Ar]4s2 3d10 4p6 | 0
+Rb 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s1 | [Kr]5s1 | 1
+Sr 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 | [Kr]5s2 | 0
+Y 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d1 | [Kr]5s2 4d1 | 1
+Zr 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d2 | [Kr]5s2 4d2 | 2
+Mo 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s1 4d5 | [Kr]5s1 4d5 | 6
+Ag 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s1 4d10 | [Kr]5s1 4d10 | 1
+Cd 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 | [Kr]5s2 4d10 | 0
+In 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p1 | [Kr]5s2 4d10 5p1 | 1
+Sn 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p2 | [Kr]5s2 4d10 5p2 | 2
+Sb 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p3 | [Kr]5s2 4d10 5p3 | 3
+Te 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p4 | [Kr]5s2 4d10 5p4 | 2
+I 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p5 | [Kr]5s2 4d10 5p5 | 1
+Xe 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 | [Kr]5s2 4d10 5p6 | 0
+Li+ 1s2 | [He] | 0
+Na+ 1s2 2s2 2p6 | [Ne] | 0
+Mg2+ 1s2 2s2 2p6 | [Ne] | 0
+Al3+ 1s2 2s2 2p6 | [Ne] | 0
+K+ 1s2 2s2 2p6 3s2 3p6 | [Ar] | 0
+Ca2+ 1s2 2s2 2p6 3s2 3p6 | [Ar] | 0
+Ti2+ 1s2 2s2 2p6 3s2 3p6 3d2 | [Ar]3d2 | 2
+Cr3+ 1s2 2s2 2p6 3s2 3p6 3d3 | [Ar]3d3 | 3
+Mn2+ 1s2 2s2 2p6 3s2 3p6 3d5 | [Ar]3d5 | 5
+Fe2+ 1s2 2s2 2p6 3s2 3p6 3d6 | [Ar]3d6 | 4
+Fe3+ 1s2 2s2 2p6 3s2 3p6 3d5 | [Ar]3d5 | 5
+Co2+ 1s2 2s2 2p6 3s2 3p6 3d7 | [Ar]3d7 | 3
+Ni2+ 1s2 2s2 2p6 3s2 3p6 3d8 | [Ar]3d8 | 2
+Cu+ 1s2 2s2 2p6 3s2 3p6 3d10 | [Ar]3d10 | 0
+Cu2+ 1s2 2s2 2p6 3s2 3p6 3d9 | [Ar]3d9 | 1
+Zn2+ 1s2 2s2 2p6 3s2 3p6 3d10 | [Ar]3d10 | 0
+Sr2+ 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 | [Kr] | 0
+Ag+ 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 4d10 | [Kr]4d10 | 0
+Cd2+ 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 4d10 | [Kr]4d10 | 0
+Sn2+ 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 | [Kr]5s2 4d10 | 0
+N3- 1s2 2s2 2p6 | [Ne] | 0
+O2- 1s2 2s2 2p6 | [Ne] | 0
+F- 1s2 2s2 2p6 | [Ne] | 0
+P3- 1s2 2s2 2p6 3s2 3p6 | [Ar] | 0
+S2- 1s2 2s2 2p6 3s2 3p6 | [Ar] | 0
+Cl- 1s2 2s2 2p6 3s2 3p6 | [Ar] | 0
+Se2- 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 | [Kr] | 0
+Br- 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 | [Kr] | 0
+I- 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 | [Xe] | 0`.split('\n').map(l => { const [a, sh, u] = l.split('|').map(s => s.trim()); const i = a.indexOf(' '); return { id: a.slice(0, i), full: a.slice(i + 1), sh, u: +u }; });
+const HBY = {}; HAND.forEach(h => HBY[h.id] = h);
+for (const h of HAND) {
+  const x = K.sp(h.id), c = K.ionCfg(x.Z, x.q);
+  ok(K.plain(K.fullC(c)) === h.full, `${h.id} full: ${K.plain(K.fullC(c))} (hand: ${h.full})`);
+  ok(K.plain(K.cfgText(x.Z, x.q)) === h.sh, `${h.id} shorthand: ${K.plain(K.cfgText(x.Z, x.q))} (hand: ${h.sh})`);
+  const sum = h.full.split(' ').reduce((a, t) => a + +t.replace(/^\d[spdf]/, ''), 0); ok(sum === x.e, `${h.id}: hand list adds to ${sum}, not ${x.e}`);
+}
+
+/* every species that can show up in play */
+const ALL = new Set();
+for (const course of ['1A', '3A']) { for (const m of ['learn', 'stack']) K.levelsFor(m, course).forEach(l => (l.sp || l.pool).forEach(s => ALL.add(s))); K.RUSH_POOL[course].forEach(s => ALL.add(s)); }
+console.log(`   ${ALL.size} species in play`);
+for (const id of ALL) ok(HBY[id], `${id} is in play but not in the hand-checked list`);
+
+console.log('3. shortC = cfgText');
+for (const id of ALL) { const x = K.sp(id); ok(K.shortC(K.ionCfg(x.Z, x.q), x.Z, x.q) === K.cfgText(x.Z, x.q), id); }
+
+console.log('4. Right moves build the right diagram');
+function playRight(id) {
+  const x = K.sp(id), core = x.q === 0 ? K.autoCore(x.Z) : 0, st = K.setup(x, core), B = st.B;
+  let guard = 0;
+  if (st.phase === 'add') { let h; while ((h = K.hintAdd(B, st.T)) && guard++ < 80) { const j = K.judgeAdd(B, st.T, h.k, h.i, h.spin, x); if (!j.ok) return 'hint move refused: ' + j.slip; K.place(B, h.k, h.i, h.spin); } }
+  else { let left = x.q; while (left-- > 0) { const h = K.hintRemove(B), j = K.judgeRemove(B, h.k, h.i, x); if (!j.ok) return 'hint removal refused: ' + j.slip; K.takeOut(B, h.k, h.i); } }
+  return B;
+}
+const valid = B => K.SUBS.every(s => B[s.k].every(b => b.length <= 2 && (b.length < 2 || b[0] !== b[1])));
+for (const id of ALL) {
+  const B = playRight(id), h = HBY[id]; if (typeof B === 'string') { bad(id + ': ' + B); continue; }
+  const x = K.sp(id);
+  ok(K.plain(K.fullC(K.counts(B))) === h.full, `${id} built ${K.plain(K.fullC(K.counts(B)))}`);
+  ok(K.unpaired(B) === h.u, `${id}: ${K.unpaired(B)} unpaired, hand says ${h.u}`);
+  ok(valid(B), id + ': a box breaks Pauli');
+  ok(K.total(B) === x.e, id + ': electron total');
+}
+
+console.log('5. Random taps only build right diagrams');
+let accepted = 0;
+for (const id of ALL) for (let run = 0; run < 200; run++) {
+  const x = K.sp(id), st = K.setup(x, x.q === 0 ? K.autoCore(x.Z) : 0), B = st.B; let steps = 0;
+  const boxes = []; K.SUBS.forEach(s => B[s.k].forEach((_, i) => boxes.push([s.k, i])));
+  if (st.phase === 'add') { while (K.nextAdd(B, st.T) && steps++ < 6000) { const [k, i] = boxes[Math.floor(Math.random() * boxes.length)], spin = Math.random() < .5 ? 'u' : 'd'; const j = K.judgeAdd(B, st.T, k, i, spin, x); if (j.ok) { K.place(B, k, i, spin); accepted++; } else ok(j.why && j.slip, id + ' refusal without a reason'); } }
+  else { let left = x.q; while (left > 0 && steps++ < 6000) { const [k, i] = boxes[Math.floor(Math.random() * boxes.length)]; const j = K.judgeRemove(B, k, i, x); if (j.ok) { K.takeOut(B, k, i); left--; accepted++; } else ok(j.why && j.slip, id + ' refusal without a reason'); } }
+  const h = HBY[id];
+  if (K.plain(K.fullC(K.counts(B))) !== h.full || K.unpaired(B) !== h.u || !valid(B)) { bad(`${id} random run ended on ${K.plain(K.fullC(K.counts(B)))} with ${K.unpaired(B)} unpaired`); break; }
+}
+console.log(`   ${accepted} accepted random moves`);
+
+console.log('6. Every rule explains itself');
+function board(id) { const x = K.sp(id); const st = K.setup(x, x.q === 0 ? K.autoCore(x.Z) : 0); return Object.assign(st, { x }); }
+function upTo(st, nAdds) { for (let i = 0; i < nAdds; i++) { const h = K.hintAdd(st.B, st.T); K.place(st.B, h.k, h.i, h.spin); } return st; }
+const slip = (st, k, i, spin) => K.judgeAdd(st.B, st.T, k, i, spin, st.x).slip;
+const outSlip = (st, k, i) => K.judgeRemove(st.B, k, i, st.x).slip;
+let s;
+s = board('K'); ok(slip(s, '3,2', 0, 'u') === 'aufbau' && /4s fills before 3d/.test(K.judgeAdd(s.B, s.T, '3,2', 0, 'u', s.x).why), 'K into 3d → 4s fills before 3d');
+s = board('Li'); upTo(s, 2); ok(slip(s, '2,1', 0, 'u') === 'aufbau', 'Li third electron into 2p → Aufbau');
+s = board('He'); upTo(s, 1); ok(slip(s, '1,0', 0, 'u') === 'pauli', 'He ↑↑ → Pauli');
+s = board('He'); ok(slip(s, '1,0', 0, 'd') === 'upFirst', 'He first electron ↓ → start with ↑');
+s = board('C'); upTo(s, 5); ok(slip(s, '2,1', 0, 'd') === 'hund', 'C pairs in 2p → Hund');
+s = board('C'); upTo(s, 5); ok(slip(s, '2,1', 1, 'd') === 'hundSpin', 'C second 2p electron ↓ in an empty box → same way');
+s = board('Ne'); upTo(s, 10); ok(slip(s, '2,1', 0, 'u') === 'done', 'complete atom');
+s = board('Na'); ok(slip(s, '2,1', 0, 'u') === 'boxFull', 'Na core box is full');
+s = board('O'); upTo(s, 4); ok(slip(s, '2,0', 0, 'u') === 'boxFull' || slip(s, '2,0', 0, 'u') === 'subFull', 'O: 2s full');
+s = board('Cr'); upTo(s, 1); ok(slip(s, '4,0', 0, 'd') === 'exception', 'Cr second 4s electron → exception');
+s = board('Cu'); upTo(s, 1); ok(/Filled d better than filled s/.test(K.judgeAdd(s.B, s.T, '4,0', 0, 'd', s.x).why), 'Cu → filled d');
+s = board('Mo'); upTo(s, 1); ok(slip(s, '5,0', 0, 'd') === 'exception', 'Mo → exception');
+s = board('Ga'); upTo(s, 2); ok(slip(s, '4,1', 0, 'u') === 'aufbau' && /d-block/.test(K.judgeAdd(s.B, s.T, '4,1', 0, 'u', s.x).why), 'Ga 4p before 3d → d-block first');
+s = board('Fe2+'); ok(outSlip(s, '3,2', 0) === 'fourS', 'Fe2+ removing 3d first → 4s leave first');
+s = board('Al3+'); ok(outSlip(s, '3,0', 0) === 'highL', 'Al3+ removing 3s first → 3p first');
+s = board('Na+'); ok(outSlip(s, '2,1', 0) === 'highN', 'Na+ removing 2p → highest n');
+s = board('Fe3+'); K.takeOut(s.B, '4,0', 0); K.takeOut(s.B, '4,0', 0); ok(outSlip(s, '3,2', 2) === 'hundOut', 'Fe3+ from a single 3d box → take from the paired box');
+s = board('Fe3+'); ok(outSlip(s, '5,0', 0) === 'emptyBox', 'empty box');
+s = board('O2-'); ok(slip(s, '3,0', 0, 'u') === 'aufbau', 'O2- into 3s → 2p first');
+s = board('Cu2+'); ok(outSlip(s, '3,2', 0) === 'fourS', 'Cu2+ removing 3d first → 4s leave first');
+
+console.log('7. Pick the configuration');
+for (const id of ALL) for (let r = 0; r < 3; r++) {
+  if (K.sp(id).Z <= 2) continue;   /* H and He have too few real mistakes: the game never asks them (Present to class skips them too) */
+  const q = K.configQ(id);
+  ok(q.options.length === 4, `${id}: ${q.options.length} choices`);
+  ok(new Set(q.options.map(K.plain)).size === q.options.length, `${id}: duplicate choices`);
+  ok(K.plain(q.answer) === HBY[id].sh, `${id}: answer ${K.plain(q.answer)}`);
+  q.options.slice(1).forEach(o => { ok(q.whyNot[o], `${id}: no reason for ${K.plain(o)}`); ok(K.plain(o) !== HBY[id].sh, `${id}: a wrong choice is right`); });
+}
+for (const id of ALL) { const x = K.sp(id); if (x.q || x.Z <= 10) continue; const c = K.coreQ(id); ok(c.opts.includes(c.right), id + ' core choices'); c.opts.forEach(N => ok(N === c.right || c.whyNot[N], id + ' core reason ' + N)); }
+
+console.log('8. Levels');
+for (const course of ['1A', '3A']) for (const m of ['learn', 'stack']) {
+  const ids = new Set();
+  for (const l of K.levelsFor(m, course)) {
+    ok(!ids.has(l.id), `${m} ${l.id}: id used twice`); ids.add(l.id);
+    const list = l.sp || l.pool; ok(list && list.length, l.id + ': no species');
+    ok(!l.n || l.n <= list.length, l.id + ': n larger than the list');
+    const R = K.rowsFor(list);
+    for (const id of list) {
+      const x = K.sp(id); ok(!K.NOT_PLAYED.has(x.Z), `${l.id}: ${id} is not taught`);
+      const c = K.ionCfg(x.Z, x.q), nc = K.neutralCfg(x.Z), cr = K.coreRows(K.autoCore(x.Z));
+      for (const cc of [c, nc]) for (const k in cc) if (cc[k] > 0) { const i = K.SUB[k].i; ok(i <= R.max && (i >= R.min || i < cr), `${l.id}: ${id} needs ${k}, outside rows ${R.min}–${R.max}`); }
+      if (l.core) ok(x.q === 0 && x.Z > 10, `${l.id}: core level needs neutral atoms past Ne (${id})`);
+    }
+  }
+}
+for (const c of ['1A', '3A']) { const R = K.rowsFor(K.RUSH_POOL[c]); ok(R.min === 0, 'rush rows'); }
+
+console.log(fails ? `\n${fails} problem(s) in ${n} checks` : `\nAll ${n} checks pass.`);
+process.exit(fails ? 1 : 0);

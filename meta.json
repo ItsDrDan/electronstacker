@@ -1,0 +1,26 @@
+{
+  "title": "Electron Stacker!: Electron Configurations — ItsDrDan",
+  "author": "Dr. Dan (ItsDrDan)",
+  "course": "CHEM 3A and CHEM 1A",
+  "chapters": {
+    "CHEM 3A": "Chapter 3 (electrons: configurations, orbital diagrams, ions)",
+    "CHEM 1A": "Chapter 6.4: Electronic Structure of Atoms (OpenStax)"
+  },
+  "description": "Arcade game for electron configurations and orbital diagrams (original design). One electron at a time falls down a chute beside an energy ladder of orbital boxes (1s at the bottom up to 5p); tap a box to drop it in before it falls out, and tap ⇅ to flip its spin. The rules judge every drop and every refused drop explains itself: Aufbau (lowest energy first, 4s fills before 3d, 3d before 4p), Pauli (2 per box, opposite spins ↑↓), Hund (one ↑ in each box first, then pair), full subshells, and the exceptions (Cr and Mo half-filled d, Cu and Ag filled d). Heavier atoms start with their noble-gas core filled in gray. Cations start as the whole atom and the student taps the electrons that leave (highest n first: 4s leave first!), anions add electrons. Shorthand levels: pick the noble-gas core, build the rest, then pick the noble-gas configuration from 4 choices whose wrong answers are real mistakes with reasons. Filled subshells score, combos, 5 lives, 3 stars per level, unpaired-electron count and para/diamagnetic for every finished atom. Modes: Electron School (9 lessons, no timer), Stack Levels (14 in CHEM 3A, 16 in CHEM 1A, incl. bonus exception levels and row 5 for 1A) and Stack Rush (90 seconds, mixed atoms and ions, faster falls). Class method cards (methods.v1.js econf.*), hints, XP, badges, matched ItsDrDan videos, Present to class (configuration questions). Deep links: ?course=1A|3A&mode=learn|stack|rush&level=N.",
+  "icon": "⚛️",
+  "tags": ["arcade", "CHEM 1A", "CHEM 3A", "chemistry", "electron configuration", "orbital diagrams", "Aufbau principle", "Pauli exclusion principle", "Hund's rule", "noble gas configuration", "ions", "transition metals", "4s before 3d", "exceptions", "paramagnetism", "falling blocks"],
+  "version": "1.0",
+  "status": "working",
+  "provides": [
+    {
+      "what": "Orbital-diagram rule judge: given a board of orbital boxes and a target configuration, judgeAdd() checks one dropped electron (Aufbau incl. 4s before 3d and 3d before 4p, Pauli, Hund, full subshells, the Cr/Cu/Mo/Ag exceptions) and judgeRemove() checks one removed electron for cations (highest n first, 4s leave first, take from a paired box); each refusal comes with a slip code, a student-facing reason and the methods.v1.js card id; hintAdd/hintRemove give the right move",
+      "where": "index.html (between CORE-START and CORE-END: emptyBoard, fillCounts, nextAdd, removeFrom, judgeAdd, judgeRemove, hintAdd, hintRemove, setup, unpaired)",
+      "use": "Copy the CORE block for any orbital-diagram drawing or checking task; tools/check.js shows how to load it in Node. The configuration engine inside it is the Periodic Trends copy (neutralCfg, ionCfg, cfgText)"
+    },
+    {
+      "what": "Pick-the-configuration questions: configQ(id) gives the noble-gas configuration of an atom or ion (Z ≤ 54) with 3 wrong choices that are real mistakes, each with its reason and slip code (4s leave first, exceptions, 4s before 3d, skipped 3d, neutral instead of ion, gained instead of lost, wrong core, superscripts that don't add up); coreQ(id) asks for the noble-gas core",
+      "where": "index.html (CORE block: configQ, coreQ, shortC, fullC)",
+      "use": "Load the CORE block and call configQ('Fe2+'); it returns {prompt, answer, options, whyNot, slip, hint, why} in the template's multiple-choice shape (also used for Present to class)"
+    }
+  ]
+}
