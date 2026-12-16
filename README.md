@@ -1,16 +1,15 @@
-# Electron Stacker! (Electron Configurations)
+# Hotel Inspector! (Electron Configurations)
 
-Arcade game for CHEM 3A (Ch 3) and CHEM 1A (OpenStax 6.4). Will be live at https://itsdrdan.github.io/electronstacker/
+Puzzle game for CHEM 3A (Ch 3) and CHEM 1A (OpenStax 6.4). Live at https://itsdrdan.github.io/electronstacker/ (the repo keeps its first name; v1 was the falling-electron game "Electron Stacker!").
 
-Current version: 1.0
+Current version: 2.0
 
-One electron at a time falls down the chute. Tap an orbital box on the energy ladder to drop it in, and tap ⇅ to flip its spin. Aufbau, Pauli and Hund decide whether it stays; every refused drop says why. Electron School (9 lessons) → Stack Levels (14 in 3A, 16 in 1A) → Stack Rush (90 s).
+Every guest at the Orbital Hotel gets a room: an orbital diagram with at most one planted mistake. Tap the row (subshell) with the mistake, or tap ✅ Room is right, then pick the rule it breaks: Aufbau (incl. 4s before 3d), Pauli, Hund, the electron count, 4s leave first (cations) or the exception (Cr, Cu; Mo, Ag in 1A). The room then gets fixed with the reason and the right configuration. Inspector School (9 lessons) → Inspection Levels (13 in 3A, 15 in 1A) → Inspector Rush (90 s).
 
-- Heavier atoms start with their noble-gas core filled in gray. Shorthand levels ask for the core first and the noble-gas configuration at the end.
-- Cations start as the whole atom: tap the electrons that leave (highest n first, 4s leave first). Anions add electrons.
-- Bonus levels: Cr and Cu (both courses), Mo and Ag (1A).
+- Mistakes are made by `makeRoom(id, kind, rows)` in the CORE block. `faults(board, species)` is a separate check of every rule a board breaks; tools/check.js makes thousands of rooms and checks each breaks exactly its one rule, the fixed room is the hand-checked diagram, and nothing changes inside the noble-gas core.
+- Heavier atoms show their noble-gas core as a line under the diagram ("always right").
 - Deep links: `?course=1A|3A`, `?mode=learn|stack|rush`, `&level=N`. `?mute=1` silences sound.
-- Check: `node tools/check.js`. It compares the configuration engine with `periodictrends/index.html` (when that clone is next to this repo), checks every configuration in play against a hand-checked list (full, shorthand and unpaired electrons), plays every species with the right moves and with random taps, checks each rule's reason, the configuration choices and the level rows. In the browser console, `audit()` runs a short version.
+- Check: `node tools/check.js`. In the browser console, `audit()` plans every level 30 times and checks each room.
 
 Reuses: the configuration engine from Periodic Trends (`neutralCfg`, `ionCfg`, `cfgText`), the class method cards `econf.*` in `games/brand/methods.v1.js`, and `game-template.html` (tour, track, present, party, button standard). Structure follows Salt Mine.
 

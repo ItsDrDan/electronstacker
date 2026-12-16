@@ -1,4 +1,4 @@
-/* Electron Stacker chemistry check: node tools/check.js [index.html]
+/* Hotel Inspector (repo electronstacker) chemistry check: node tools/check.js [index.html]
    Loads the CORE block (between CORE-START and CORE-END) and checks:
    1. the engine is still the same as periodictrends/index.html (if that clone sits next to this repo)
    2. every configuration against a hand-checked list (atoms H–Xe used in play, ions), full and noble-gas shorthand
@@ -7,12 +7,15 @@
    5. random taps: the rules only ever accept moves that end on a correct orbital diagram (200 runs per species)
    6. each rule explains itself: hand-made boards give the right slip (4s before 3d, Hund, Pauli, exceptions, 4s leave first…)
    7. Pick the configuration: 4 different choices, the right one is there, every wrong one has a reason and is really wrong
-   8. levels: every species parses, fits its level's rows, and no level uses an exception the class does not teach */
+   8. levels: every species parses, fits its level's rows, and no level uses an exception the class does not teach
+   9. Hotel Inspector rooms: every kind of planted mistake, for every guest in play, breaks exactly its one rule (faults(), an
+      independent check), the fixed room is the right diagram, the mistake sits in rows on screen (never the core), and every
+      level and lesson can plan its rooms; hand-made rooms show what each kind looks like */
 const fs = require('fs'), path = require('path');
 const file = process.argv[2] || path.join(__dirname, '..', 'index.html');
 const src = fs.readFileSync(file, 'utf8');
 const core = src.split('/*CORE-START*/')[1].split('/*CORE-END*/')[0];
-const K = new Function(core + '\nreturn {ORD,EXC,neutralCfg,ionCfg,cfgText,SUBS,SUB,sp,autoCore,shortC,fullC,plain,emptyBoard,counts,fillCounts,unpaired,total,nextAdd,removeFrom,place,takeOut,judgeAdd,judgeRemove,hintAdd,hintRemove,setup,rowsFor,configQ,coreQ,LEARN,STACK,RUSH_POOL,levelsFor,CLASS_EXC,NOT_PLAYED,coreRows,cnt};')();
+const K = new Function(core + '\nreturn {ORD,EXC,neutralCfg,ionCfg,cfgText,SUBS,SUB,sp,autoCore,shortC,fullC,plain,emptyBoard,counts,fillCounts,unpaired,total,nextAdd,removeFrom,place,takeOut,judgeAdd,judgeRemove,hintAdd,hintRemove,setup,rowsFor,configQ,coreQ,LEARN,STACK,RUSH_POOL,levelsFor,CLASS_EXC,NOT_PLAYED,coreRows,cnt,makeRoom,planRooms,faults,KIND_RULE,ALLK,RULES,ionCfg};')();
 let fails = 0, n = 0; const bad = m => { fails++; if (fails < 60) console.log('  ✗ ' + m); };
 const ok = (c, m) => { n++; if (!c) bad(m); };
 
@@ -206,6 +209,48 @@ for (const course of ['1A', '3A']) for (const m of ['learn', 'stack']) {
   }
 }
 for (const c of ['1A', '3A']) { const R = K.rowsFor(K.RUSH_POOL[c]); ok(R.min === 0, 'rush rows'); }
+
+console.log('9. Hotel Inspector rooms');
+const SHOW = (B) => K.SUBS.filter(s => B[s.k].some(b => b.length)).map(s => s.nm + ':' + B[s.k].map(b => b.join('') || '_').join(' ')).join('  ');
+let made = 0; const byKind = {};
+for (const id of ALL) {
+  const x = K.sp(id), R = K.rowsFor([id]);
+  for (const kind of ['ok', ...K.ALLK]) for (let t = 0; t < 12; t++) {
+    const r = K.makeRoom(id, kind, R); if (!r) break; made++; byKind[kind] = (byKind[kind] || 0) + 1;
+    const f = K.faults(r.B, x);
+    ok(f.join() === (r.rule || ''), `${id} ${kind}: breaks [${f}] not [${r.rule}]  ${SHOW(r.B)}`);
+    ok(K.faults(r.fix, x).length === 0 && K.plain(K.fullC(K.counts(r.fix))) === HBY[id].full, `${id} ${kind}: fixed room is wrong`);
+    if (kind !== 'ok') ok(r.why && r.why.length > 20, `${id} ${kind}: no reason`);
+    if (Array.isArray(r.rows)) for (const k of r.rows) { const i = K.SUB[k].i; ok(i >= R.min && i <= R.max, `${id} ${kind}: mistake row ${k} is off screen`); }
+    if (kind !== 'ok' && Array.isArray(r.rows)) { ok(r.rows.length > 0, `${id} ${kind}: no rows`);
+      /* every subshell that changed is one of the rows a tap can find */
+      K.SUBS.forEach(s => { if (JSON.stringify(r.B[s.k]) !== JSON.stringify(r.fix[s.k])) ok(r.rows.includes(s.k), `${id} ${kind}: ${s.nm} changed but is not a mistake row`); }); }
+    if (r.rows === 'any') ok(r.rule === 'count', `${id} ${kind}: 'any' rows only for the count`);
+    /* nothing changes inside the noble-gas core */
+    const cr = K.coreRows(K.autoCore(x.Z)); K.SUBS.slice(0, cr).forEach(s => ok(JSON.stringify(r.B[s.k]) === JSON.stringify(r.fix[s.k]), `${id} ${kind}: core ${s.nm} changed`));
+  }
+}
+console.log(`   ${made} rooms checked: ` + Object.entries(byKind).map(([k, v]) => k + ' ' + v).join(', '));
+for (const course of ['1A', '3A']) for (const m of ['learn', 'stack']) for (const l of K.levelsFor(m, course)) {
+  const list = l.sp || l.pool; ok(l.kinds && l.kinds.length, l.id + ': no kinds');
+  for (let t = 0; t < 40; t++) { const rooms = K.planRooms(list, l.kinds, 1); ok(rooms.every(Boolean), l.id + ': a room could not be made');
+    ok(rooms[1].kind === 'ok', l.id + ': no right room'); ok(rooms.filter(r => r.kind !== 'ok').length >= list.length - 2, `${l.id}: too many rooms fell back to no mistake (${rooms.map(r => r.kind)})`);
+    for (const r of rooms) if (r.kind !== 'ok') ok(l.kinds.includes(r.kind), l.id + ': kind outside the level'); }
+}
+/* what each kind looks like, by hand */
+const R1 = id => K.rowsFor([id]), rm = (id, k) => K.makeRoom(id, k, R1(id), () => 0.99);
+let q;
+q = rm('He', 'pauli'); ok(SHOW(q.B) === '1s:dd', 'He Pauli room: ' + SHOW(q.B));
+q = rm('N', 'hundPair'); ok(SHOW(q.B) === '1s:ud  2s:ud  2p:ud u _', 'N Hund pair room: ' + SHOW(q.B));
+q = rm('N', 'hundSpin'); ok(SHOW(q.B) === '1s:ud  2s:ud  2p:u u d', 'N Hund spin room: ' + SHOW(q.B));
+q = rm('K', 'aufbauJump'); ok(/4s fills before 3d/.test(q.why) && q.B['3,2'][0].join('') === 'u' && !q.B['4,0'][0].length, 'K 3d room');
+q = rm('Fe', 'd4s'); ok(K.plain(K.fullC(K.counts(q.B))) === '1s2 2s2 2p6 3s2 3p6 3d8', 'Fe d4s room: ' + K.plain(K.fullC(K.counts(q.B))));
+q = rm('Fe2+', 'ion4s'); ok(K.plain(K.fullC(K.counts(q.B))) === '1s2 2s2 2p6 3s2 3p6 4s2 3d4' && /4s leave first/.test(q.why), 'Fe2+ ion room: ' + K.plain(K.fullC(K.counts(q.B))));
+q = rm('Cr', 'exc'); ok(K.plain(K.fullC(K.counts(q.B))) === '1s2 2s2 2p6 3s2 3p6 4s2 3d4', 'Cr exception room');
+q = rm('O2-', 'count'); ok(K.total(q.B) === 8 && q.rows === 'any', 'O2- drawn as O');
+q = rm('Na+', 'ion4s'); ok(q === null, 'Na+ has no 4s rule');
+q = rm('H', 'count'); ok(q === null, 'H has no count room (it would be empty)');
+q = rm('Cu+', 'ion4s'); ok(K.plain(K.fullC(K.counts(q.B))) === '1s2 2s2 2p6 3s2 3p6 4s1 3d9', 'Cu+ ion room');
 
 console.log(fails ? `\n${fails} problem(s) in ${n} checks` : `\nAll ${n} checks pass.`);
 process.exit(fails ? 1 : 0);

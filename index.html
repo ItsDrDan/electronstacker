@@ -1,22 +1,22 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- ============================================================================
- ELECTRON STACKER!  ·  ItsDrDan  ·  CHEM 1A • 3A  ·  electron configuration arcade game (original design)
- One electron at a time falls down the chute. Tap an orbital box on the energy ladder to drop it in.
- The rules judge every drop: Aufbau (lowest energy first, 4s before 3d), Pauli (2 per box, ↑↓)
- and Hund (one per box first, all ↑). Every refused drop says why. Ions: cations start from the
- atom and lose electrons from the highest n (4s leave first); anions gain them. Shorthand levels:
- pick the noble-gas core, then pick the configuration. Bonus: the exceptions Cr, Cu (+ Mo, Ag in 1A).
- Modes: 🎓 Electron School (9 lessons) → 🪜 Stack Levels (14 in 3A, 16 in 1A) → ⏱️ Stack Rush (90 s).
- Built from game-template.html (2026-12-16). Shared pieces: chemparse, tour.v2, track, present,
- icons, embed, party, methods.v1 (class method cards econf.*).
+ HOTEL INSPECTOR!  ·  ItsDrDan  ·  CHEM 1A • 3A  ·  electron configuration puzzle game (original design)
+ (repo and links keep the old name: electronstacker. v1 was the falling-electron game "Electron Stacker!")
+ Every guest's room is an orbital diagram with at most one planted mistake (makeRoom). The student taps the
+ row (subshell) with the mistake, or "Room is right", then picks the rule it breaks: Aufbau (incl. 4s before 3d),
+ Pauli, Hund, electron count (atoms, and ions drawn as the neutral atom), 4s leave first (cations), exceptions
+ (Cr, Cu; Mo, Ag in 1A). The room then gets fixed with the reason. faults() is an independent check that every
+ room breaks exactly its one rule (tools/check.js and audit()).
+ Modes: 🎓 Inspector School (9 lessons) → 🛎️ Inspection Levels (13 in 3A, 15 in 1A) → ⏱️ Inspector Rush (90 s).
+ Shared pieces: chemparse, tour.v2, track, present, icons, embed, party, methods.v1 (class method cards econf.*).
  Configuration engine: copied from periodictrends/index.html (ORD, EXC, neutralCfg, ionCfg, cfgText);
  tools/check.js keeps it in step and checks every configuration against a hand-checked list.
  Deep links: ?course=1A|3A&mode=learn|stack|rush&level=N   (?mute=1 silences sound via embed.js)
 ============================================================================ -->
-<title>Electron Stacker! • ItsDrDan • CHEM 3A • 1A</title>
-<meta property="og:title" content="Electron Stacker! Electron Configurations">
-<meta property="og:description" content="Electrons fall one at a time: tap the orbital box each one belongs in. A CHEM 3A and 1A study game by Dr. Dan.">
+<title>Hotel Inspector! • ItsDrDan • CHEM 3A • 1A</title>
+<meta property="og:title" content="Hotel Inspector! Electron Configurations">
+<meta property="og:description" content="Inspect each guest’s orbital diagram: find the mistake and name the rule it breaks. A CHEM 3A and 1A study game by Dr. Dan.">
 <meta property="og:image" content="https://itsdrdan.github.io/electronstacker/share.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <script src="https://itsdrdan.github.io/games/brand/chemparse.v2.js"></script>
@@ -94,27 +94,27 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 @media(min-width:1100px){.play{grid-template-columns:minmax(0,1fr) 250px}}
 .boardcol{min-width:0;max-width:520px;width:100%;margin:0 auto}
 .boardwrap{position:relative}
-#board{position:relative;min-height:300px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:6px;background:linear-gradient(180deg,#1d2742d9,#26365ae6),url(assets/bg-hotel.webp) center/cover,radial-gradient(circle at 70% 0,#33507e,transparent 60%),linear-gradient(180deg,#1d2742,#26365a);border-radius:20px;padding:8px 8px 6px;box-shadow:inset 0 0 0 2px #3f5a8a;-webkit-user-select:none;user-select:none}
-#chute{position:relative;border-radius:14px;background:linear-gradient(180deg,#ffffff14,#ffffff05);border:2px dashed #ffffff30;min-height:120px}
-#chute .elab{position:absolute;left:0;right:0;bottom:4px;text-align:center;color:#9fb8e0;font-size:11px;font-weight:900;line-height:1.1;pointer-events:none}
-#eon{position:absolute;left:50%;top:0;width:42px;height:42px;margin-left:-21px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;font-size:25px;font-weight:900;line-height:1;
- background:radial-gradient(circle at 35% 30%,#fff,#8fdcff 42%,#2f8fd0);color:#0f2c46;box-shadow:0 0 14px #7fd3ffaa,0 0 0 3px #ffffff40;will-change:transform;z-index:3}
-#eon.d{background:radial-gradient(circle at 35% 30%,#fff,#ffc2b5 42%,#e0675a);box-shadow:0 0 14px #ff9a8caa,0 0 0 3px #ffffff40;color:#4a140c}
-#eon.bob{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{margin-top:8px}}
-#eon.off{opacity:.25;box-shadow:none;cursor:default}
-#eon.late{box-shadow:0 0 18px #ff7d73,0 0 0 3px #ff7d73}
+#board{position:relative;min-height:150px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;background:linear-gradient(180deg,#1d2742d9,#26365ae6),url(assets/bg-hotel.webp) center/cover,radial-gradient(circle at 70% 0,#33507e,transparent 60%),linear-gradient(180deg,#1d2742,#26365a);border-radius:20px;padding:8px 8px 6px;box-shadow:inset 0 0 0 2px #3f5a8a;-webkit-user-select:none;user-select:none}
 #ladder{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
 .row{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;height:calc(var(--bx) + 8px);border-radius:10px;position:relative}
 .row .lab{color:#d6e6ff;font-weight:900;font-size:16px;text-align:center}
+button.row{width:100%;border:0;background:none;padding:0;margin:2px 0;color:inherit;font:inherit;cursor:pointer;text-align:left;transition:background .15s}
+button.row:hover{background:#ffffff14}button.row:focus-visible{outline:3px solid #f7c968;outline-offset:1px}
+.row.sus{background:#f7c96833;box-shadow:inset 0 0 0 2px #f7c968}.row.glow{box-shadow:inset 0 0 0 3px #f7c968;animation:glowR 1s infinite}@keyframes glowR{50%{box-shadow:inset 0 0 0 3px #fff3c9}}
+.row.shake{animation:shake .38s;background:#e0675a44}.row.fixed{animation:fixed 1.2s}@keyframes fixed{0%,40%{background:#8fd8c880}}
+#okBtn.glow{outline:3px solid #f0b429;outline-offset:2px}
+.rulepick{margin-top:8px}.rq{margin:0 0 6px;font-weight:900;font-size:15.5px}
+.rulepick .pick{text-align:left;display:grid;grid-template-columns:auto 1fr;column-gap:6px;align-items:center;font-size:15px;line-height:1.2;min-height:58px}
+.rulepick .pick .rk{grid-row:span 2;width:22px;height:22px;border-radius:50%;background:#eef2f6;color:#5c6a75;font-size:12px;display:grid;place-items:center}
+.rulepick .pick small{grid-column:2;font-size:12px;font-weight:600;color:#5c6a75}
+.actrow.one{grid-template-columns:1fr}.actrow.hidden{display:none}
 .row .boxes{display:flex;gap:4px;justify-content:center}
-.row.full{background:linear-gradient(90deg,#f7c96830,#f7c96808)}
 .row.flash{animation:flash .7s}@keyframes flash{30%{background:#f7c968aa}}
-.bx{width:var(--bx);height:var(--bx);border-radius:9px;border:2px solid #9fc4ea;background:#f7fbff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;font-size:calc(var(--bx)*.56);font-weight:900;line-height:1;position:relative}
+.bx{width:var(--bx);height:var(--bx);border-radius:9px;border:2px solid #9fc4ea;background:#f7fbff;display:flex;align-items:center;justify-content:center;padding:0;font-size:calc(var(--bx)*.56);font-weight:900;line-height:1;position:relative}
 .bx:focus-visible{outline:3px solid #f7c968;outline-offset:2px}
 .bx .a{width:44%;text-align:center;visibility:hidden}.bx .a.on{visibility:visible}
 .a.u{color:#1f6fb2}.a.d{color:#cf4b36}
 .bx.core{background:#c9d2de;border-color:#8e9db0;cursor:default}.bx.core .a{color:#5b6878}
-.row.full .bx:not(.core){border-color:#f0b429;box-shadow:0 0 8px #f0b42988}
 .bx.glow{outline:3px solid #f7c968;outline-offset:2px;animation:glow 1s infinite}@keyframes glow{50%{outline-color:#fff3c9}}
 .bx.shake{animation:shake .38s;border-color:#e0675a;background:#fdecea}@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 .bx.pop .a.on:last-of-type{animation:pop .3s}
@@ -152,8 +152,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 @media(max-width:700px){.app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}
  #practice{padding:12px 10px}.toprow h2{font-size:21px}.stat{min-width:58px;padding:4px 6px;flex:1}.stat b{font-size:18px}.hud{gap:6px;margin:6px 0}
  .goal{font-size:14px;flex-basis:100%;min-height:50px}.goal .big{font-size:19px}.msg{font-size:13.5px;height:104px}
- :root{--bx:clamp(30px,9.6vw,40px)}#board{grid-template-columns:46px minmax(0,1fr);padding:6px 6px 4px;gap:4px}.row{grid-template-columns:32px minmax(0,1fr)}.row .lab{font-size:14px}
- #eon{width:38px;height:38px;margin-left:-19px;font-size:23px}
+ :root{--bx:clamp(30px,9.6vw,40px)}#board{padding:6px 6px 4px;gap:4px}.row{grid-template-columns:32px minmax(0,1fr)}.row .lab{font-size:14px}
  }
 .ov{bottom:auto;min-height:100%}.ov .box{max-height:none}.ov .scene{max-height:110px}.ov .por{width:64px;height:64px}
 @media(max-width:700px){#board.tall{--bx:min(30px,8.6vw)}}
@@ -165,9 +164,9 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 <div class="toast" id="toast" role="status"></div>
 <div class="app">
 <section class="hero"><div>
- <span class="badge">⚛️ Electron Configurations • ItsDrDan • CHEM 3A • 1A</span>
- <h1><span class="a">Electron</span> <span class="b">Stacker!</span></h1>
- <p class="subtitle">Stack falling electrons into orbital boxes: Aufbau, Pauli and Hund decide where they go.</p>
+ <span class="badge">🛎️ Electron Configurations • ItsDrDan • CHEM 3A • 1A</span>
+ <h1><span class="a">Hotel</span> <span class="b">Inspector!</span></h1>
+ <p class="subtitle">Every guest’s orbital diagram hides a mistake. Find it, name the rule it breaks, and fix the room.</p>
  <div class="course" id="coursePick"></div>
 </div>
 <div class="logo" aria-hidden="true"><img src="assets/logo.webp" alt="" width="96" height="96" onerror="this.remove()"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="46" fill="#eef4ff" stroke="#b8cbea" stroke-width="3"/>
@@ -177,28 +176,29 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
  <circle cx="62" cy="16" r="10" fill="#8fdcff" stroke="#fff" stroke-width="2.5"/><text x="62" y="21" font-family="Arial" font-weight="900" font-size="13" text-anchor="middle" fill="#0f2c46">↑</text>
  <path d="M62 28v4" stroke="#8fdcff" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 3"/></svg></div>
 </section>
-<ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Tap a box to drop the electron</span></li><li><i>2</i><span>Lowest energy first</span></li><li><i>3</i><span><b>⇅</b> flips the spin</span></li></ol>
+<ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Tap the row with the mistake</span></li><li><i>2</i><span>Pick the rule it breaks</span></li><li><i>3</i><span>No mistake? <b>✅ Room is right</b></span></li></ol>
 <div class="dd-help"><span id="tourSlot"></span><details class="dd-tips"><summary>More tips</summary><ul>
- <li>New here? Start with <b>Electron School</b>, then <b>Stack Levels</b>, then <b>Stack Rush</b>.</li>
- <li>Fill in the Diagonal Method order: 1s 2s 2p 3s 3p 4s 3d 4p 5s 4d 5p.</li>
- <li>Pauli: 2 electrons per box, ↑↓. Hund: one ↑ in each box first, then pair them.</li>
- <li>Ions: a cation starts as the atom. Tap the electrons that leave (highest n first: <b>4s leave first!</b>).</li>
- <li><b>💡 Hint</b> makes the right box glow, but that electron scores 0. Keys: Space or F flips, H hints.</li></ul></details></div>
+ <li>New here? Start with <b>Inspector School</b>, then <b>Inspection Levels</b>, then <b>Inspector Rush</b>.</li>
+ <li>Check each row from the bottom up: Pauli (↑↓ per box), Hund (one ↑ in each box first), Aufbau (lower rows fill first).</li>
+ <li>Count the electrons: the gray noble-gas core counts too. Cations lose electrons, anions gain them.</li>
+ <li>Transition-metal cations: <b>4s leave first!</b> Bonus levels: Cr and Cu keep only one electron in 4s.</li>
+ <li><b>💡 Hint</b> shows where to look, but the room scores less. Keys: 1–6 pick a rule, R = room is right, H = hint, N = next.</li></ul></details></div>
 <nav class="modes dd-modes-wide" id="modes" aria-label="Choose a mode"></nav>
 <div class="main">
 <section class="card" id="practice">
- <div class="toprow"><h2 id="modeTitle">Electron School</h2></div>
+ <div class="toprow"><h2 id="modeTitle">Inspector School</h2></div>
  <div class="lvrow" id="lvRow" role="group" aria-label="Levels"></div>
  <div class="hud" id="hud"><span class="stat s1"><b id="hScore">0</b><small>⭐ Score</small></span><span class="stat s2"><b id="hCombo">0</b><small>🔥 Combo</small></span><span class="stat s3"><b id="hLife">∞</b><small id="hLifeL">❤️ Lives</small></span><div class="goal" id="goal"></div></div>
  <div class="play">
   <div class="boardcol">
-   <div class="boardwrap" id="boardwrap"><div id="board"><div id="chute" aria-hidden="true"><button type="button" id="eon" tabindex="-1" aria-label="Falling electron: tap to flip its spin">↑</button><div class="elab">E<br>↑</div></div><div id="ladder" role="group" aria-label="Orbital boxes, highest energy at the top"></div></div>
+   <div class="boardwrap" id="boardwrap"><div id="board"><div id="ladder" role="group" aria-label="The guest’s orbital diagram, highest energy at the top. Tap the row with the mistake."></div></div>
     <div class="ov hidden" id="ov" role="dialog" aria-modal="false" aria-labelledby="ovT"><div class="box" id="ovBox"></div></div></div>
    <div class="msg" id="msg" role="status" aria-live="polite"></div>
-   <div class="actrow" id="actRow"><button type="button" class="dd-btn" id="flipBtn">⇅ Flip spin</button><button type="button" class="dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button></div>
+   <div class="rulepick hidden" id="rulePick" role="group" aria-label="Which rule does it break?"></div>
+   <div class="actrow" id="actRow"><button type="button" class="dd-btn" id="okBtn">✅ Room is right</button><button type="button" class="dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button><button type="button" class="dd-btn hidden" id="nextBtn">Next room →</button></div>
    <div class="sr" id="sr" role="status" aria-live="polite"></div>
   </div>
-  <div class="sidecol"><div class="opts"><button type="button" class="dd-btn-quiet" id="sndBtn" aria-pressed="true">🔊 Sound</button></div><h3>⚛️ Your stacks</h3><ol class="log" id="log"></ol><p class="tip">Every atom and ion you finish goes here with its configuration.</p></div>
+  <div class="sidecol"><div class="opts"><button type="button" class="dd-btn-quiet" id="sndBtn" aria-pressed="true">🔊 Sound</button></div><h3>📋 Inspection log</h3><ol class="log" id="log"></ol><p class="tip">Every room you inspect goes here with its mistake and its right configuration.</p></div>
  </div>
 </section>
 <details class="card side" id="refPanel"><summary>🧠 Reference</summary><div class="body" id="refBody"></div></details>
@@ -360,69 +360,130 @@ function coreQ(id){const x=sp(id),right=autoCore(x.Z),opts=NOBLE.filter(N=>N<=(x
    :`Close! Shorthand uses the <b>closest</b> noble gas before ${x.sym}: [${NSYM[right]}] (${right} electrons), not [${NSYM[N]}].`});
  return {right,opts,whyNot}}
 
+/* ---------- Hotel Inspector: every room is one guest's orbital diagram with at most one planted mistake ---------- */
+const RULES={aufbau:['⬆️','Aufbau','Wrong filling order'],pauli:['⇅','Pauli','Same spin in one box'],hund:['🏠','Hund’s rule','Paired too soon or mixed spins'],
+ count:['🔢','Electron count','Wrong number of electrons'],ion:['➖','4s leave first','The ion lost the wrong electrons'],exception:['🌗','Exception','Half-filled or filled d']};
+const KIND_RULE={ok:'',pauli:'pauli',hundPair:'hund',hundSpin:'hund',aufbauJump:'aufbau',aufbauLow:'aufbau',d4s:'aufbau',count:'count',ion4s:'ion',exc:'exception'};
+const BASIC=['pauli','hundPair','hundSpin','aufbauJump','aufbauLow','count'],TMK=[...BASIC,'d4s'],IONK=['ion4s','count','pauli','hundPair','hundSpin'],ALLK=[...TMK,'ion4s','exc'];
+const keysOf=c=>ORD.map(([n,l])=>n+','+l).filter(k=>c[k]>0);
+function sameC(a,b){for(const k of new Set([...Object.keys(a),...Object.keys(b)]))if((a[k]||0)!==(b[k]||0))return false;return true}
+function coreSet(x){const N=autoCore(x.Z),g=N?neutralCfg(N):{};return new Set(Object.keys(g).filter(k=>g[k]>0))}
+/* Cr and Cu without the exception (plain Diagonal Method), and a transition-metal cation that lost d electrons first */
+function plainCfg(Z){const v={};let left=Z;for(const[a,l]of ORD){const k=a+','+l,t=Math.min(left,4*l+2);v[k]=t;left-=t;if(!left)break}return v}
+function dFirstCfg(x){const v=Object.assign({},neutralCfg(x.Z)),n=x.Z>36?5:4,d=(n-1)+',2';let r=x.q;const take=Math.min(r,v[d]||0);v[d]-=take;r-=take;if(r>0)v[n+',0']-=r;for(const k in v)if(!v[k])delete v[k];return v}
+/* the inspector's own check (independent of how a room was made): every rule a board breaks */
+function faults(B,x){const F=new Set();
+ for(const s of SUBS){const bx=B[s.k];
+  if(bx.some(b=>b.length>2||(b.length===2&&b[0]===b[1])))F.add('pauli');
+  const singles=bx.filter(b=>b.length===1).map(b=>b[0]);
+  if((bx.some(b=>!b.length)&&bx.some(b=>b.length===2))||new Set(singles).size>1)F.add('hund')}
+ const c=counts(B),T=ionCfg(x.Z,x.q);
+ if(!sameC(c,T)){if(total(B)!==x.e)F.add('count');else if(CLASS_EXC[x.Z]&&x.q===0&&sameC(c,plainCfg(x.Z)))F.add('exception');
+  else if(x.q>0&&isTM(x.Z)&&sameC(c,dFirstCfg(x)))F.add('ion');else F.add('aufbau')}
+ return [...F]}
+/* one room: kind = 'ok' or a mistake kind (KIND_RULE). R = the rows on screen. null when this guest can't have that mistake.
+   rows = the subshells a tap may find it in ('any' for a wrong count). why = the student-facing reason. fix = the right diagram. */
+function makeRoom(id,kind,R,rnd){rnd=rnd||Math.random;const x=sp(id),T=ionCfg(x.Z,x.q),core=coreSet(x),fromC=c=>{const B=emptyBoard();fillCounts(B,c);return B},fix=fromC(T);
+ const vis=k=>!!SUB[k]&&!core.has(k)&&SUB[k].i>=R.min&&SUB[k].i<=R.max,pick=a=>a[Math.floor(rnd()*a.length)],nm=k=>SUB[k].nm;
+ const room=(B,rows,why)=>({id,x,kind,rule:KIND_RULE[kind],B,fix,rows,why});
+ const live=keysOf(T).filter(vis),n=x.Z>36?5:4,ns=n+',0',nd=(n-1)+',2',plainAtom=x.q<=0&&!CLASS_EXC[x.Z];
+ if(kind==='ok')return room(fix,[],'');
+ if(kind==='pauli'){const c=[];live.forEach(k=>fix[k].forEach((b,i)=>{if(b.length===2)c.push([k,i])}));if(!c.length)return null;
+  const[k,i]=pick(c),B=fromC(T),s=rnd()<.5?'u':'d';B[k][i]=[s,s];
+  return room(B,[k],`Pauli: two electrons in one box need <b>opposite spins</b> (↑↓). This ${nm(k)} box has ${s==='u'?'↑↑':'↓↓'}.`)}
+ if(kind==='hundPair'){const c=live.filter(k=>SUB[k].l>0&&T[k]>=2&&Math.ceil(T[k]/2)<SUB[k].boxes);if(!c.length)return null;
+  const k=pick(c),B=fromC(T);B[k].forEach(b=>b.length=0);for(let e=0;e<T[k];e++)B[k][e>>1].push(e%2?'d':'u');
+  return room(B,[k],`Hund’s rule: one electron in <b>each</b> ${nm(k)} box first, then pair them. Here a box is paired while another ${nm(k)} box sits empty.`)}
+ if(kind==='hundSpin'){const c=live.filter(k=>SUB[k].l>0&&fix[k].filter(b=>b.length===1).length>=2);if(!c.length)return null;
+  const k=pick(c),B=fromC(T),si=B[k].map((b,i)=>b.length===1?i:-1).filter(i=>i>=0);B[k][pick(si.slice(1))]=['d'];
+  return room(B,[k],`Hund’s rule: the single electrons in ${nm(k)} all point the <b>same way</b> (↑ ↑ ↑). Here one of them points down.`)}
+ if(kind==='aufbauJump'){if(!plainAtom)return null;const last=keysOf(T).pop(),i=ORD.findIndex(([a,l])=>a+','+l===last),nx=ORD[i+1]&&ORD[i+1].join(',');
+  if(!vis(last)||!nx||!vis(nx))return null;const c=Object.assign({},T);c[last]--;c[nx]=1;
+  return room(fromC(c),[last,nx],SUB[last].l===0&&SUB[nx].l===2?`<b>${nm(last)} fills before ${nm(nx)}</b>: ${nm(last)} is lower in energy (Diagonal Method), so the electron goes in ${nm(last)}.`
+   :`Aufbau: ${nm(last)} still has room (it holds ${SUB[last].cap}), so that electron belongs in ${nm(last)}, not ${nm(nx)}.`)}
+ if(kind==='aufbauLow'){if(!plainAtom)return null;const ks=keysOf(T).filter(vis),last=ks[ks.length-1];if(!last||T[last]>=SUB[last].cap)return null;
+  const full=ks.slice(0,-1).filter(k=>T[k]===SUB[k].cap);if(!full.length)return null;const sd=full.includes(ns)&&last===nd,e=sd?ns:pick(full),c=Object.assign({},T);c[e]--;c[last]++;
+  return room(fromC(c),[e,last],sd?`<b>${nm(ns)} fills before ${nm(nd)}</b>: ${nm(ns)} must be full (${nm(ns)}${SUP(2)}) before ${nm(nd)} gets its electrons. ${x.sym} = ${cfgText(x.Z,x.q)}.`
+   :`Aufbau: ${nm(e)} is lower in energy than ${nm(last)}, so ${nm(e)} fills up first. Here ${nm(e)} has a gap while ${nm(last)} has an extra electron.`)}
+ if(kind==='d4s'){if(!plainAtom||!isTM(x.Z)||!T[ns]||!vis(ns)||!vis(nd))return null;const c=Object.assign({},T);c[nd]=(c[nd]||0)+c[ns];delete c[ns];if(c[nd]>10)return null;
+  return room(fromC(c),[ns,nd],`<b>${nm(ns)} fills before ${nm(nd)}</b> (Diagonal Method), so ${nm(ns)} can’t sit empty. ${x.sym} = ${cfgText(x.Z,0)}.`)}
+ if(kind==='count'){if(x.q){const c=neutralCfg(x.Z);if(!keysOf(c).some(vis))return null;
+   return room(fromC(c),'any',`That’s neutral ${x.sym} (${x.Z} electrons). ${x.html} ${x.q>0?'<b>loses</b>':'<b>gains</b>'} ${Math.abs(x.q)}: ${x.Z} ${x.q>0?'−':'+'} ${Math.abs(x.q)} = <b>${x.e}</b> electrons.`)}
+  const last=keysOf(T).pop();if(!vis(last)||x.e<2)return null;const c=Object.assign({},T),d=T[last]<SUB[last].cap&&rnd()<.5?1:-1;c[last]+=d;if(!c[last])delete c[last];
+  return room(fromC(c),'any',`${x.sym} has <b>${x.Z}</b> electrons (its atomic number). This room has ${x.e+d}.`)}
+ if(kind==='ion4s'){if(!(x.q>0&&isTM(x.Z))||!vis(ns)||!vis(nd))return null;const c=dFirstCfg(x);if(sameC(c,T)||Object.values(c).some(v=>v<0))return null;
+  return room(fromC(c),[ns,nd],`<b>${nm(ns)} leave first!</b> ${x.sym} = ${cfgText(x.Z,0)}. A transition metal loses its ${nm(ns)} electrons before ${nm(nd)}, so ${x.html} = ${cfgText(x.Z,x.q)}.`)}
+ if(kind==='exc'){if(!CLASS_EXC[x.Z]||x.q||!vis(ns)||!vis(nd))return null;return room(fromC(plainCfg(x.Z)),[ns,nd],excWhy(x.Z,SUB[ns]))}
+ return null}
+/* a level's rooms: one right room (okAt), the rest with a mistake from kinds, least-used kind first */
+function planRooms(ids,kinds,okAt,rnd){rnd=rnd||Math.random;const used={};
+ return ids.map((id,i)=>{const R=rowsFor([id]);if(i===okAt)return makeRoom(id,'ok',R,rnd);
+  const ks=kinds.map(k=>[used[k]||0,rnd(),k]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(a=>a[2]);
+  for(const k of ks){const r=makeRoom(id,k,R,rnd);if(r){used[k]=(used[k]||0)+1;return r}}return makeRoom(id,'ok',R,rnd)})}
+
 /* ---------- levels ---------- */
-/* sp: species in order (n: play n of them, in order); pool: random draw; fall: seconds per electron; core: student picks the core, then picks the configuration */
+/* sp: guests in order (n: n of them, in order); pool: random draw; kinds: the mistakes this level plants */
 const LEARN=[
- {id:'aufbau',title:'Bottom up',sp:['H','He','Li','Be'],method:'econf.orbitalDiagram',topic:'Aufbau and Pauli',
-  intro:['Electrons fill the <b>lowest energy</b> boxes first (Aufbau). Tap a box to drop the falling electron in.','One box holds 2 electrons with <b>opposite spins</b> ↑↓ (Pauli). Tap <b>⇅</b> (or the electron) to flip it.']},
- {id:'hund',title:'Hund’s rule',sp:['B','C','N','O','F','Ne'],method:'econf.orbitalDiagram',topic:'Hund’s rule',
-  intro:['2p has <b>3 boxes</b>. Hund’s rule: one electron in each box first, all ↑. Then pair them with ↓.','Think roommates: everyone takes their own private room before anyone doubles up.']},
- {id:'row3',title:'Row 3',sp:['Na','Al','P','Ar'],method:'econf.config',topic:'Aufbau and Hund’s rule',
-  intro:['From here on, the <b>noble-gas core</b> is filled for you (gray). Na starts from [Ne].','Keep going up: 3s, then 3p.']},
- {id:'s3d',title:'4s before 3d',sp:['K','Ca','Sc','Ti'],method:'econf.config',topic:'4s before 3d',
-  intro:['The Diagonal Method order: '+DIAG+'.','<b>4s fills before 3d</b>: 4s is lower in energy, even though its n is bigger.']},
- {id:'dblock',title:'Climb the d-block',sp:['V','Mn','Fe','Zn'],method:'econf.orbitalDiagram',topic:'Transition metals',
-  intro:['3d has <b>5 boxes</b>. Hund’s rule again: 5 singles ↑ first, then pair them.','Fe: [Ar]4s'+SUP(2)+'3d'+SUP(6)+' has 4 unpaired electrons.']},
- {id:'core',title:'Noble-gas shorthand',sp:['Na','Cl','K','Fe'],core:true,method:'econf.config',topic:'Noble-gas shorthand',
-  intro:['Shorthand starts with the noble gas in the <b>row above</b>, in brackets: Mg = [Ne]3s'+SUP(2)+'.','First pick the core, then place the rest. Last, pick the configuration.']},
- {id:'cation',title:'Cations: 4s leave first',sp:['Na+','Mg2+','Fe2+','Ti2+'],method:'econf.ions',topic:'Cations',
-  intro:['A cation <b>loses</b> electrons. Start from the neutral atom and tap the electrons that leave.','Remove from the <b>highest n</b> first. For transition metals: <b>4s leave first!</b> Ti = [Ar]4s'+SUP(2)+'3d'+SUP(2)+', so Ti'+SUP('2+')+' = [Ar]3d'+SUP(2)+'.']},
- {id:'anion',title:'Anions gain electrons',sp:['F-','O2-','S2-','N3-'],method:'econf.ions',topic:'Anions',
-  intro:['An anion <b>gains</b> electrons. Start from the neutral atom and add the extra ones.','O'+SUP('2−')+' gets 2 more: 2p'+SUP(4)+' → 2p'+SUP(6)+', the same as Ne.']},
- {id:'exc',title:'Bonus: Cr and Cu',sp:['Cr','Cu'],method:'econf.exceptions',topic:'Exceptions',bonus:true,
-  intro:['Cr and Cu break the pattern.','Cr = [Ar]4s'+SUP(1)+'3d'+SUP(5)+' (half-filled d). Cu = [Ar]4s'+SUP(1)+'3d'+SUP(10)+' (filled d). Only one electron stays in 4s.']}];
+ {id:'pauli',title:'Pauli: opposite spins',sp:['He','Be','C','O','Ne'],kinds:['pauli'],method:'econf.orbitalDiagram',topic:'Pauli exclusion',
+  intro:['Each guest’s room is an <b>orbital diagram</b>. Most rooms have one mistake. <b>Tap the row</b> (subshell) where it is, then pick the rule it breaks.','<b>Pauli:</b> a box holds at most 2 electrons, with <b>opposite spins</b> ↑↓. Two arrows the same way (↑↑) is a mistake.','No mistake? Tap <b>✅ Room is right</b>.']},
+ {id:'hund',title:'Hund: private rooms first',sp:['C','N','O','Si','P','S'],kinds:['hundPair','hundSpin'],method:'econf.orbitalDiagram',topic:'Hund’s rule',
+  intro:['p has <b>3 boxes</b>, d has 5. <b>Hund’s rule:</b> one electron in each box first, all pointing the same way (↑ ↑ ↑). Then pair them.','Think roommates: everyone takes a private room before anyone doubles up.']},
+ {id:'aufbau',title:'Aufbau: bottom up',sp:['Be','B','N','Mg','Al','S'],kinds:['aufbauJump','aufbauLow'],method:'econf.config',topic:'Aufbau order',
+  intro:['<b>Aufbau:</b> electrons fill the lowest energy subshell first. A higher row can’t have electrons while a lower one has room.','Order: '+DIAG+'.']},
+ {id:'count',title:'Count the guests',sp:['Li','N','F','Na','P','Cl'],kinds:['count'],method:'econf.config',topic:'Electron count',
+  intro:['A neutral atom has as many electrons as its <b>atomic number</b>. Add up every arrow (the gray core counts too).','Too many or too few? That’s a wrong <b>electron count</b>.']},
+ {id:'s3d',title:'4s before 3d',sp:['K','Ca','Sc','Ti','V','Fe'],kinds:['d4s','aufbauJump','aufbauLow'],method:'econf.config',topic:'4s before 3d',
+  intro:['<b>4s fills before 3d</b>: 4s is lower in energy, even though its n is bigger.','So Sc = [Ar]4s'+SUP(2)+'3d'+SUP(1)+', not [Ar]3d'+SUP(3)+'.']},
+ {id:'cation',title:'Cations: 4s leave first',sp:['Na+','Mg2+','Ti2+','Fe2+','Fe3+','Zn2+'],kinds:['ion4s','count'],method:'econf.ions',topic:'Cations',
+  intro:['A cation <b>loses</b> electrons: Fe'+SUP('2+')+' has 26 − 2 = 24.','They leave from the <b>highest n</b> first. Transition metals: <b>4s leave first!</b> Fe = [Ar]4s'+SUP(2)+'3d'+SUP(6)+', so Fe'+SUP('2+')+' = [Ar]3d'+SUP(6)+'.']},
+ {id:'anion',title:'Anions gain electrons',sp:['F-','O2-','N3-','S2-','Cl-'],kinds:['count','pauli'],method:'econf.ions',topic:'Anions',
+  intro:['An anion <b>gains</b> electrons: O'+SUP('2−')+' has 8 + 2 = 10, the same as Ne.','A room that shows the neutral atom has the wrong <b>electron count</b>.']},
+ {id:'mix',title:'Full inspection',sp:['C','Fe','O2-','Mn2+','P','Ga'],kinds:[...TMK,'ion4s'],method:'econf.orbitalDiagram',topic:'Mixed',
+  intro:['Now any mistake can show up: Pauli, Hund, Aufbau, the electron count or an ion that lost the wrong electrons.','Check each row from the bottom up.']},
+ {id:'exc',title:'Bonus: Cr and Cu',sp:['Cr','Cu','Cu','Cr'],kinds:['exc'],method:'econf.exceptions',topic:'Exceptions',bonus:true,
+  intro:['Cr and Cu break the pattern: only <b>one</b> electron stays in 4s.','Cr = [Ar]4s'+SUP(1)+'3d'+SUP(5)+' (half-filled d). Cu = [Ar]4s'+SUP(1)+'3d'+SUP(10)+' (filled d).']}];
 const ZR=(a,b)=>Array.from({length:b-a+1},(_,i)=>SYM[a+i-1]).filter(s=>!NOT_PLAYED.has(SYM.indexOf(s)+1));
+const NOEXC=s=>!['Cr','Cu','Mo','Ag'].includes(s);
 const STACK=[
- {id:'ground',title:'Ground Floor',sp:['H','He','Li','Be','B'],fall:14,topic:'Aufbau and Pauli'},
- {id:'pparty',title:'The p Party',sp:['B','C','N','O','F','Ne'],fall:13,topic:'Hund’s rule'},
- {id:'third',title:'Third Floor',sp:['Na','Mg','Al','Si','P','S','Cl','Ar'],n:5,fall:12,topic:'Aufbau and Hund’s rule'},
- {id:'mix13',title:'Rows 1 to 3 Mix',pool:ZR(1,18),n:6,fall:9,topic:'Aufbau and Hund’s rule'},
- {id:'s3d',title:'4s Before 3d',sp:['K','Ca','Sc','Ti','V'],fall:12,topic:'4s before 3d'},
- {id:'dclimb',title:'d-Block Climb',sp:['Mn','Fe','Co','Ni','Zn'],n:4,fall:12,topic:'Transition metals'},
- {id:'row4',title:'Top of Row 4',sp:['Ga','Ge','As','Se','Br','Kr'],n:4,fall:10,topic:'Row 4 p-block'},
- {id:'core',title:'Core Shortcut',pool:ZR(11,36).filter(s=>!['Cr','Cu'].includes(s)),n:5,fall:11,core:true,topic:'Noble-gas shorthand'},
- {id:'cations',title:'Lose It: Cations',sp:['Li+','Na+','Mg2+','Al3+','K+','Ca2+'],n:5,fall:10,topic:'Cations'},
- {id:'fours',title:'4s Leave First',sp:['Ti2+','Mn2+','Fe2+','Fe3+','Co2+','Ni2+','Zn2+'],n:5,fall:10,topic:'Transition metal cations'},
- {id:'anions',title:'Gain It: Anions',sp:['N3-','O2-','F-','P3-','S2-','Cl-','Se2-','Br-'],n:5,fall:10,topic:'Anions'},
- {id:'speed',title:'Speed Stack',pool:[...ZR(1,30).filter(s=>!['Cr','Cu'].includes(s)),'Na+','Mg2+','Fe2+','Fe3+','Zn2+','O2-','Cl-','S2-'],n:6,fall:6,topic:'Mixed'},
- {id:'row5',title:'Fifth Floor',sp:['Rb','Sr','Y','Zr','Cd','In','Sn'],n:5,fall:10,topic:'Row 5',course:'1A'},
- {id:'core5',title:'Big Shortcut',pool:ZR(37,54).filter(s=>!['Mo','Ag'].includes(s)),n:4,fall:10,core:true,topic:'Noble-gas shorthand',course:'1A'},
- {id:'bonus',title:'Bonus: Half-Full, Full',sp:['Cr','Cu','Cr3+','Cu+','Cu2+'],fall:12,topic:'Exceptions',bonus:true},
- {id:'bonus5',title:'Bonus: Mo and Ag',sp:['Mo','Ag','Ag+'],fall:12,topic:'Exceptions',bonus:true,course:'1A'}];
+ {id:'ground',title:'Ground Floor',sp:['H','He','Li','Be','B','C'],n:5,kinds:['pauli','aufbauJump','count','hundSpin','hundPair'],topic:'Aufbau, Pauli and Hund'},
+ {id:'pparty',title:'The p Party',sp:['B','C','N','O','F','Ne'],n:5,kinds:['hundPair','hundSpin','pauli','aufbauLow'],topic:'Hund’s rule'},
+ {id:'third',title:'Third Floor',sp:ZR(11,18),n:6,kinds:BASIC,topic:'Aufbau, Pauli and Hund'},
+ {id:'mix13',title:'Rows 1 to 3 Mix',pool:ZR(1,18),n:6,kinds:BASIC,topic:'Aufbau, Pauli and Hund'},
+ {id:'s3d',title:'4s Before 3d',sp:['K','Ca','Sc','Ti','V','Mn','Fe','Co'],n:6,kinds:['d4s','aufbauJump','aufbauLow','hundSpin','hundPair','pauli'],topic:'4s before 3d'},
+ {id:'dclimb',title:'d-Block Climb',sp:['V','Mn','Fe','Co','Ni','Zn'],n:5,kinds:TMK,topic:'Transition metals'},
+ {id:'row4',title:'Top of Row 4',sp:ZR(31,36),n:5,kinds:BASIC,topic:'Row 4 p-block'},
+ {id:'cations',title:'Checkout: Cations',sp:['Na+','Mg2+','Al3+','K+','Ti2+','Fe2+','Zn2+'],n:5,kinds:['ion4s','count'],topic:'Cations'},
+ {id:'fours',title:'4s Leave First',sp:['Ti2+','Mn2+','Fe2+','Fe3+','Co2+','Ni2+','Cu2+','Zn2+'],n:6,kinds:IONK,topic:'Transition metal cations'},
+ {id:'anions',title:'Check-in: Anions',sp:['N3-','O2-','F-','P3-','S2-','Cl-','Se2-','Br-'],n:5,kinds:['count','pauli','aufbauJump'],topic:'Anions'},
+ {id:'speed',title:'Night Shift',pool:[...ZR(1,30).filter(NOEXC),'Na+','Mg2+','Fe2+','Fe3+','Mn2+','Zn2+','O2-','Cl-','S2-'],n:8,kinds:[...TMK,'ion4s'],topic:'Mixed'},
+ {id:'row5',title:'Fifth Floor',sp:['Rb','Sr','Y','Zr','Cd','In','Sn','Sb','Te','I'],n:6,kinds:TMK,topic:'Row 5',course:'1A'},
+ {id:'bonus',title:'Bonus: Half-Full, Full',sp:['Cr','Cu','Cr3+','Cu+','Cu2+','Cr','Cu'],n:6,kinds:['exc','ion4s','count'],topic:'Exceptions',bonus:true},
+ {id:'bonus5',title:'Bonus: Mo and Ag',sp:['Mo','Ag','Ag+','Cr','Cu'],kinds:['exc','ion4s'],topic:'Exceptions',bonus:true,course:'1A'}];
 const RUSH_POOL={
  '3A':[...ZR(1,36),'Na+','Mg2+','Al3+','K+','Ca2+','Fe2+','Fe3+','Ti2+','Mn2+','Co2+','Ni2+','Cu2+','Zn2+','N3-','O2-','F-','P3-','S2-','Cl-','Se2-','Br-'],
  '1A':[...ZR(1,54),'Na+','Mg2+','Al3+','K+','Ca2+','Fe2+','Fe3+','Ti2+','Mn2+','Co2+','Ni2+','Cu2+','Zn2+','Sr2+','Ag+','Cd2+','Sn2+','N3-','O2-','F-','P3-','S2-','Cl-','Se2-','Br-','I-']};
 const levelsFor=(mode,course)=>(mode==='learn'?LEARN:STACK).filter(l=>!l.course||l.course===course);
-const RUSH_SEC=90;
+const RUSH_SEC=90,RUSH_OK=.2;
 /*CORE-END*/
 
 /* ============================== GAME SETTINGS ============================== */
-const GAME_ID='electronstacker',GAME_NAME='Electron Stacker!',GAME_ICON='⚛️',GAME_KEY='itsdrdan-electronstacker';
+const GAME_ID='electronstacker',GAME_NAME='Hotel Inspector!',GAME_ICON='🛎️',GAME_KEY='itsdrdan-electronstacker';
 const COURSES=['1A','3A'];
 const PLAYLIST='PLEaxsqCAZKoCKsxdsJLMbZTqSuBQF2z2f';
-const MODES=[{id:'learn',title:'Electron School',short:LEARN.length+' short lessons, no timer',icon:'🎓',mb:'#e7f6e9',ma:'#7caf86',group:'Learn'},
- {id:'stack',title:'Stack Levels',short:'Atoms, ions, shorthand, with stars',icon:'🪜',mb:'#fff1d6',ma:'#d9a441',group:'Practice'},
- {id:'rush',title:'Stack Rush',short:'90 seconds, mixed atoms and ions',icon:'⏱️',mb:'#fde8ec',ma:'#d97a8f',group:'Test yourself'}];
+const MODES=[{id:'learn',title:'Inspector School',short:LEARN.length+' short lessons, no timer',icon:'🎓',mb:'#e7f6e9',ma:'#7caf86',group:'Learn'},
+ {id:'stack',title:'Inspection Levels',short:'Atoms and ions, with stars',icon:'🛎️',mb:'#fff1d6',ma:'#d9a441',group:'Practice'},
+ {id:'rush',title:'Inspector Rush',short:'90 seconds, every kind of mistake',icon:'⏱️',mb:'#fde8ec',ma:'#d97a8f',group:'Test yourself'}];
 const GROUPS=['Learn','Practice','Test yourself'];
 const VIDEO_FOR={orb:['84sL9kEAVmQ',0,'Orbital Diagrams: Diagonal Method, Aufbau, Pauli Exclusion, and Hund’s Rule Explained!'],
  cfg:['a73T36_j0Xg',0,'How to write Electron Configuration by Reading Your Periodic Table']};
-const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in order: Electron School, then Stack Levels, then Stack Rush.'],
- ['#lvRow','Lessons and levels. Later levels add ions, noble-gas shorthand and the exceptions (bonus levels).'],
- ['#boardwrap','The energy ladder: lowest energy at the bottom. An electron falls down the chute on the left. Tap a box to drop it in before it falls out.'],
- ['#actRow','⇅ flips the spin (you can also tap the electron). 💡 Hint makes the right box glow, but that electron scores 0.'],
- ['#msg','Every wrong drop says why: Aufbau, Pauli or Hund. Tap 📘 to see how we do it in class.'],
- ['#hud','Your score, combo and lives (time in Stack Rush). The goal shows what to build.'],
- ['#refPanel','Reference: the filling order, the three rules and Dr. Dan’s method cards.'],['#journey','Your XP, level and badges.']];
+const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in order: Inspector School, then Inspection Levels, then Inspector Rush.'],
+ ['#lvRow','Lessons and levels. Each one adds new mistakes to catch: Pauli, Hund, Aufbau, the electron count, ions and the exceptions (bonus levels).'],
+ ['#goal','The guest checking in, and how many electrons it has.'],
+ ['#boardwrap','The guest’s room: an orbital diagram, lowest energy at the bottom. Most rooms have one mistake. Tap the row (subshell) where it is.'],
+ ['#actRow','No mistake? Tap ✅ Room is right. 💡 Hint shows where to look, but the room scores less.'],
+ ['#msg','Then pick the rule it breaks. Every answer says why, and the room gets fixed. Tap 📘 to see how we do it in class.'],
+ ['#hud','Your score, combo and lives (time in Inspector Rush).'],
+ ['#refPanel','Reference: the filling order, the rules and Dr. Dan’s method cards.'],['#journey','Your XP, level and badges.']];
 const LIVES=5;
 
 /* ================================ ENGINE ================================ */
@@ -432,9 +493,9 @@ const params=new URLSearchParams(location.search);
 let ui={};try{ui=JSON.parse(localStorage.getItem(GAME_KEY+'-ui')||'{}')}catch(e){}
 const saveUI=()=>{try{localStorage.setItem(GAME_KEY+'-ui',JSON.stringify(ui))}catch(e){}};
 ui.lv=ui.lv||{};
-const S={mode:MODES.some(m=>m.id===ui.mode)?ui.mode:'learn',course:COURSES.includes(ui.course)?ui.course:COURSES[0],lv:0,def:null,queue:[],qi:0,x:null,B:null,T:null,phase:'',need:0,
- spin:'u',score:0,combo:0,lives:Infinity,miss:0,missSp:0,slip:'',hinted:false,hintedE:false,playing:false,lock:false,pauseAt:0,fallT0:0,fallDur:0,rushEnd:0,made:0,
- coreN:0,coreKeys:new Set(),rows:null,gen:0,t0:Date.now(),log:[],cleanRun:0,lastSec:-1,last:''};
+const S={mode:MODES.some(m=>m.id===ui.mode)?ui.mode:'learn',course:COURSES.includes(ui.course)?ui.course:COURSES[0],lv:0,def:null,queue:[],qi:0,room:null,x:null,B:null,phase:'',
+ score:0,combo:0,lives:Infinity,miss:0,missR:0,slip:'',hinted:false,playing:false,lock:false,pauseAt:0,rushEnd:0,made:0,armAt:0,
+ coreN:0,rows:null,gen:0,t0:Date.now(),log:[],cleanRun:0,lastSec:-1,last:'',scene:''};
 if(COURSES.includes(params.get('course')))S.course=params.get('course');
 if(MODES.some(m=>m.id===params.get('mode')))S.mode=params.get('mode');
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
@@ -444,197 +505,161 @@ function sr(t){const e=$('sr');e.textContent='';setTimeout(()=>e.textContent=Str
 let AC=null,SND=ui.snd!==false;
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended'&&!window.ddMuted)AC.resume().catch(()=>{});return AC}
 function tone(f,d,type,v,when){const a=ac();if(!a||!SND)return;const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.05,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03)}
-function sfx(k,n){if(!SND)return;try{if(k==='drop')tone(330*Math.pow(2,(n||0)/7),.09,'triangle',.05);
- else if(k==='flip')tone(660,.05,'square',.02);else if(k==='out')tone(520,.12,'sine',.05);
+function sfx(k){if(!SND)return;try{if(k==='tap')tone(440,.07,'triangle',.04);
  else if(k==='bad')tone(150,.2,'sawtooth',.025);else if(k==='ding'){tone(880,.15,'sine',.06);tone(1320,.22,'sine',.05,.08)}
- else if(k==='atom')[0,4,7,12].forEach((s,i)=>tone(523*Math.pow(2,s/12),.2,'triangle',.06,i*.06));
+ else if(k==='fix')[0,4,7,12].forEach((s,i)=>tone(523*Math.pow(2,s/12),.2,'triangle',.06,i*.06));
  else if(k==='win')[0,4,7,12,16,19].forEach((s,i)=>tone(523*Math.pow(2,s/12),.25,'triangle',.06,i*.09))}catch(e){}}
 /* ---------- journey (XP, badges) ---------- */
-const JK=GAME_KEY+'-journey',jBlank=()=>({xp:0,correct:0,best:0,pd:0,tmIons:0,anions:0,cores:0,learn:{},stack:{},rush:0,badges:{},seen:{}});
+const JK=GAME_KEY+'-journey',jBlank=()=>({xp:0,rooms:0,correct:0,best:0,hund:0,fours:0,anions:0,aufbau:0,learn:{},stack:{},rush:0,badges:{},seen:{}});
 const ART=(n,cls)=>`<img src="assets/${n}.webp" class="${cls||''}" alt="" onerror="this.remove()">`;
-/* cutscene the first time a player reaches each part (J.seen); key = lesson or level id */
-const SCENE={aufbau:'ground',ground:'ground',hund:'pparty',pparty:'pparty',s3d:'d',core:'core',core5:'core',cation:'checkout',cations:'checkout',anion:'checkin',anions:'checkin',exc:'bonus',bonus:'bonus',bonus5:'bonus'};
+/* cutscene the first time a player reaches each part (J.seen, marked on Start); key = lesson or level id */
+const SCENE={pauli:'ground',ground:'ground',hund:'pparty',pparty:'pparty',aufbau:'core',third:'core',s3d:'d',dclimb:'d',cation:'checkout',cations:'checkout',fours:'checkout',anion:'checkin',anions:'checkin',exc:'bonus',bonus:'bonus',bonus5:'bonus'};
 let J=jBlank();try{J=Object.assign(jBlank(),JSON.parse(localStorage.getItem(JK)||'{}'))}catch(e){}
-const BADGES=[['first','⚛️ First Stack','Finish an atom',j=>j.correct>=1],['ten','🔟 Ten Stacks','10 with no mistakes',j=>j.correct>=10],['fifty','🏅 Fifty Stacks','50 with no mistakes',j=>j.correct>=50],
- ['clean','✨ Clean Streak','5 in a row, no mistakes',j=>j.best>=5],['hund','🏠 Private Rooms','Fill 15 p or d subshells',j=>j.pd>=15],
- ['fours','➖ 4s Leave First','10 transition-metal cations',j=>j.tmIons>=10],['anion','➕ Electron Magnet','10 anions',j=>j.anions>=10],
- ['core','🗝️ Core Shortcut','10 shorthand picks right',j=>j.cores>=10],['school','🎓 Graduate','Finish Electron School',j=>LEARN.every(l=>j.learn[l.id])],
+const BADGES=[['first','🛎️ First Inspection','Inspect your first room',j=>j.rooms>=1],['ten','🔟 Ten Rooms','10 rooms with no mistakes',j=>j.correct>=10],['fifty','🏅 Fifty Rooms','50 rooms with no mistakes',j=>j.correct>=50],
+ ['clean','✨ Clean Streak','5 rooms in a row, no mistakes',j=>j.best>=5],['hund','🏠 Private Rooms','Catch 10 Hund’s rule mistakes',j=>j.hund>=10],
+ ['fours','➖ 4s Leave First','Catch 5 ions that lost the wrong electrons',j=>j.fours>=5],['anion','➕ Electron Magnet','10 anion rooms right',j=>j.anions>=10],
+ ['core','🗝️ Master Key','Catch 10 Aufbau mistakes',j=>j.aufbau>=10],['school','🎓 Graduate','Finish Inspector School',j=>LEARN.every(l=>j.learn[l.id])],
  ['stars','⭐ Three Stars','3 stars on a level',j=>Object.values(j.stack).some(s=>s>=3)],['exc','🌗 Half-Full, Full','Clear a bonus level',j=>STACK.some(l=>l.bonus&&j.stack[l.id])],
- ['all','🪜 Top Floor','Clear every level in your course',j=>levelsFor('stack',S.course).every(l=>j.stack[l.id])],['rush','⏱️ Rush Hour','1500 in Stack Rush',j=>j.rush>=1500]];
+ ['all','🏨 Top Floor','Clear every level in your course',j=>levelsFor('stack',S.course).every(l=>j.stack[l.id])],['rush','⏱️ Rush Hour','1500 in Inspector Rush',j=>j.rush>=1500]];
 function saveJ(){try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}}
 function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100;$('jChip').textContent=`Level ${l} • ${J.xp} XP`;$('lvl').textContent='Level '+l;$('xpFill').style.width=i+'%';$('xpTxt').textContent=i+' / 100 XP';
  $('badges').innerHTML=BADGES.map(([id,t,d])=>`<div class="bdg ${J.badges[id]?'got':''}"><img src="assets/ach-${id}.webp" alt="" onerror="this.parentNode.classList.add('noimg');this.remove()"><b><i class="be">${t.split(' ')[0]} </i>${t.split(' ').slice(1).join(' ')}</b><span>${d}</span></div>`).join('')}
 function badgeCheck(){BADGES.forEach(([id,t,,ok])=>{if(!J.badges[id]&&ok(J)){J.badges[id]=1;toast('Badge earned: '+t)}});saveJ();renderJ()}
 function xp(n){const before=Math.floor(J.xp/100);J.xp+=n;if(Math.floor(J.xp/100)>before)toast('Level up!')}
-/* ---------- stats (track.js): one ddTrack per atom or ion, one per configuration pick ---------- */
+/* ---------- stats (track.js): one ddTrack per room ---------- */
 function track(o){try{if(window.ddTrack)ddTrack(Object.assign({game:GAME_ID,course:S.course,mode:MODES.find(m=>m.id===S.mode).title,sec:Math.round((Date.now()-S.t0)/1000)},o))}catch(e){}S.t0=Date.now()}
-const topicOf=x=>x.q>0?(isTM(x.Z)?'Transition metal cations (4s leave first)':'Cations'):x.q<0?'Anions':CLASS_EXC[x.Z]?'Exceptions (Cr, Cu, Mo, Ag)':S.def&&S.def.core?'Noble-gas shorthand':isTM(x.Z)?'Transition metals (4s before 3d)':'Aufbau, Pauli and Hund';
+const topicOf=r=>({pauli:'Pauli exclusion',hund:'Hund’s rule',aufbau:r.x.Z>18&&r.x.Z<=30||r.x.Z>36&&r.x.Z<=48?'4s before 3d':'Aufbau order',count:r.x.q?'Ions: electron count':'Electron count',ion:'Transition metal cations (4s leave first)',exception:'Exceptions (Cr, Cu, Mo, Ag)'}[r.rule]||'Correct room (no mistake)');
 
-/* ---------- board ---------- */
-const boxEl=(k,i)=>$('ladder').querySelector(`.bx[data-k="${k}"][data-i="${i}"]`);
+/* ---------- board: one guest's room ---------- */
+const rowEl=k=>$('ladder').querySelector(`.row[data-k="${k}"]`);
 function buildLadder(R){S.rows=R;let h='';
- for(let i=R.max;i>=R.min;i--){const s=SUBS[i];h+=`<div class="row" data-k="${s.k}"><span class="lab">${s.nm}</span><span class="boxes">${Array.from({length:s.boxes},(_,j)=>`<button type="button" class="bx" data-k="${s.k}" data-i="${j}"><span class="a"></span><span class="a"></span></button>`).join('')}</span></div>`}
+ for(let i=R.max;i>=R.min;i--){const s=SUBS[i];h+=`<button type="button" class="row" data-k="${s.k}"><span class="lab">${s.nm}</span><span class="boxes">${Array.from({length:s.boxes},(_,j)=>`<span class="bx" data-i="${j}"><span class="a"></span><span class="a"></span></span>`).join('')}</span></button>`}
  if(R.min>0)h+=`<div class="corebar" id="coreBar"></div>`;
  $('ladder').innerHTML=h;$('board').classList.toggle('tall',R.max-R.min>=8);
- $('ladder').querySelectorAll('.bx').forEach(b=>b.addEventListener('click',()=>tapBox(b.dataset.k,+b.dataset.i)))}
+ $('ladder').querySelectorAll('.row').forEach(b=>b.addEventListener('click',()=>tapRow(b.dataset.k)))}
+const arrowWord=v=>v==='u'?'up':'down';
 function draw(){if(!S.B)return;
- $('ladder').querySelectorAll('.row').forEach(r=>{const k=r.dataset.k,bx=S.B[k],c=cnt(S.B,k),core=S.coreKeys.has(k);
-  r.classList.toggle('full',c>0&&c===SUB[k].cap&&!core);
-  r.querySelectorAll('.bx').forEach((b,i)=>{const box=bx[i];for(let j=0;j<2;j++){const a=b.children[j],v=box[j];a.className='a'+(v?' on '+v:'');a.textContent=v==='d'?'↓':'↑'}
-   b.classList.toggle('core',core);b.setAttribute('aria-label',`${SUB[k].nm} box ${i+1}: ${box.length?box.map(v=>v==='u'?'up':'down').join(' and '):'empty'}${core?', core':''}`)})});
- const cb=$('coreBar');if(cb){const hid=SUBS.slice(0,S.rows.min).map(s=>s.k);
-  cb.innerHTML=S.phase==='core'?'Core: <b>?</b> Pick it first.':S.coreN?`<b>[${NSYM[S.coreN]}]</b> core below: ${hid.map(k=>SUB[k].nm+SUP(SUB[k].cap)).join(' ')}`:''}}
-function clearGlow(){$('ladder').querySelectorAll('.glow').forEach(b=>b.classList.remove('glow'))}
-/* ---------- the falling electron ---------- */
-let chuteH=200;
-if(window.ResizeObserver)new ResizeObserver(es=>{for(const e of es)chuteH=e.contentRect.height}).observe($('chute'));
-function setEon(p){const e=$('eon');e.style.transform=`translateY(${Math.max(0,(chuteH-e.offsetHeight-22)*p)}px)`}
-function eonLook(){const e=$('eon');e.textContent=S.phase==='remove'?'⬆':S.phase!=='add'?'•':S.spin==='u'?'↑':'↓';e.classList.toggle('d',S.spin==='d'&&S.phase==='add');
- e.classList.toggle('off',S.phase!=='add');e.classList.toggle('bob',S.phase==='add'&&!S.fallDur&&!RM);e.classList.remove('late');
- $('flipBtn').disabled=S.phase!=='add'||!S.playing;e.setAttribute('aria-label',S.phase==='add'?`Falling electron, spin ${S.spin==='u'?'up':'down'}: tap to flip`:'No electron falling')}
-function newElectron(){S.spin='u';S.hintedE=false;S.fallT0=performance.now();
- S.fallDur=S.phase!=='add'||S.mode==='learn'?0:S.mode==='rush'?Math.max(3500,8000-300*S.made):S.def.fall*1000;setEon(0);eonLook()}
-function flip(){if(!S.playing||S.lock||S.phase!=='add'||!ovClosed())return;ac();S.spin=S.spin==='u'?'d':'u';sfx('flip');eonLook();sr('Spin '+(S.spin==='u'?'up':'down'))}
-function loop(now){requestAnimationFrame(loop);if(!S.playing||S.pauseAt)return;
- if(S.mode==='rush'){const left=Math.max(0,S.rushEnd-now),sec=Math.ceil(left/1000);if(sec!==S.lastSec){S.lastSec=sec;$('hLife').textContent=sec}if(left<=0&&!S.lock)return endRush()}
- if(S.phase==='add'&&S.fallDur&&!S.lock){const p=Math.min(1,(now-S.fallT0)/S.fallDur);setEon(p);$('eon').classList.toggle('late',p>.75);if(p>=1)tooSlow()}}
+ $('ladder').querySelectorAll('.row').forEach(r=>{const k=r.dataset.k,bx=S.B[k];
+  r.querySelectorAll('.bx').forEach((b,i)=>{const box=bx[i];for(let j=0;j<2;j++){const a=b.children[j],v=box[j];a.className='a'+(v?' on '+v:'');a.textContent=v==='d'?'↓':'↑'}});
+  r.setAttribute('aria-label',`${SUB[k].nm}: `+bx.map((b,i)=>`box ${i+1} ${b.length?b.map(arrowWord).join(' and '):'empty'}`).join(', '))});
+ const cb=$('coreBar');if(cb){const hid=SUBS.slice(0,S.rows.min).map(s=>s.k);cb.innerHTML=S.coreN?`<b>[${NSYM[S.coreN]}]</b> core below (always right): ${hid.map(k=>SUB[k].nm+SUP(SUB[k].cap)).join(' ')}`:''}}
+function clearMarks(){$('ladder').querySelectorAll('.row').forEach(r=>r.classList.remove('glow','sus'));$('okBtn').classList.remove('glow')}
+function shake(el){if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),420)}
+/* ---------- timer (Inspector Rush) ---------- */
+function loop(now){requestAnimationFrame(loop);if(!S.playing||S.pauseAt||S.mode!=='rush')return;
+ const left=Math.max(0,S.rushEnd-now),sec=Math.ceil(left/1000);if(sec!==S.lastSec){S.lastSec=sec;$('hLife').textContent=sec}if(left<=0)endRush()}
 function pause(){if(!S.pauseAt)S.pauseAt=performance.now()}
-function resume(){if(S.pauseAt){const d=performance.now()-S.pauseAt;S.fallT0+=d;S.rushEnd+=d;S.pauseAt=0}}
+function resume(){if(S.pauseAt){S.rushEnd+=performance.now()-S.pauseAt;S.pauseAt=0}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else if(ovClosed())resume()});
 /* ---------- messages ---------- */
 function msg(h,k){const m=$('msg');m.className='msg'+(k?' '+k:'');m.innerHTML=h;m.scrollTop=0;sr(h)}
-/* a method card from methods.v1.js, its summary named after the card (several cards can sit on one page) */
 const mCard=(id,o)=>window.ddMethod&&ddMethod.has(id)?ddMethod.html(id,o).replace('How we solve it in class','How we do it in class: '+(ddMethod.cards&&ddMethod.cards[id]?ddMethod.cards[id].title:'')):'';
 const mLink=id=>window.ddMethod&&ddMethod.has(id)?` <button type="button" class="linkbtn" data-m="${id}">📘 How we do it in class</button>`:'';
+const RULE_METHOD={pauli:'econf.orbitalDiagram',hund:'econf.orbitalDiagram',aufbau:'econf.config',count:'econf.config',ion:'econf.ions',exception:'econf.exceptions'};
 $('msg').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)showMethod(b.dataset.m)});
-function showMethod(id){ovShow(`${mCard(id,{open:true})}<button type="button" class="dd-btn dd-wide" id="backBtn">Back to stacking →</button>`);$('backBtn').onclick=ovHide;$('backBtn').focus({preventScroll:true})}
-function startMsg(){const x=S.x,cs=S.coreN?`[${NSYM[S.coreN]}]`:'';
- if(S.phase==='remove')return msg(`${x.html} = ${x.sym} with <b>${x.q} fewer</b> electron${x.q>1?'s':''}. The atom is built. <b>Tap the electron${x.q>1?'s':''} that leave${x.q>1?'':'s'}.</b>`);
- if(x.q<0)return msg(`${x.html} = ${x.sym} with <b>${-x.q} extra</b> electron${x.q<-1?'s':''}. The atom is built. <b>Add ${-x.q}.</b>`);
- const left=x.e-total(S.B);msg(S.coreN?`Build ${x.sym}: ${x.e} electrons. The ${cs} core (${S.coreN}) is filled for you, so place <b>${left}</b>.`:`Build ${x.sym}: <b>${x.e}</b> electron${x.e>1?'s':''}. Fill from the bottom up.`)}
-/* ---------- taps ---------- */
+function showMethod(id){ovShow(`${mCard(id,{open:true})}<button type="button" class="dd-btn dd-wide" id="backBtn">Back to the room →</button>`);$('backBtn').onclick=ovHide;$('backBtn').focus({preventScroll:true})}
+/* ---------- one room ---------- */
 function ovClosed(){return $('ov').classList.contains('hidden')}
-function tapBox(k,i){if(!S.playing||S.lock||!ovClosed()||performance.now()<S.armAt)return;   /* armAt: a double tap on Start must not land on a box after the page scrolls */ac();if(S.phase==='add')drop(k,i);else if(S.phase==='remove')pluck(k,i)}
-function drop(k,i){const el=boxEl(k,i),j=judgeAdd(S.B,S.T,k,i,S.spin,S.x);if(!j.ok)return wrong(j,el);
- clearGlow();fly($('eon'),el);place(S.B,k,i,S.spin);sfx('drop',SUB[k].i);
- let pts=0;if(!S.hintedE){S.combo++;pts=10+2*Math.min(S.combo-1,10)}
- const done=cnt(S.B,k)===S.T[k];if(done){const bonus=S.hintedE?0:5*S.T[k];pts+=bonus;if(SUB[k].l>0)J.pd++;flash(k,`+${pts} ${SUB[k].nm}${SUP(S.T[k])} ✓`);sfx('ding')}
- else if(pts)flash(k,'+'+pts,true);
- S.score+=pts;draw();hud();
- if(!nextAdd(S.B,S.T))return speciesDone();
- const left=S.x.e-total(S.B);msg(`✅ ${SUB[k].nm} ${S.spin==='u'?'↑':'↓'}${done?` · ${SUB[k].nm} has all ${S.T[k]}`:''}. <b>${left}</b> to go.`,'good');newElectron()}
-function pluck(k,i){const el=boxEl(k,i),j=judgeRemove(S.B,k,i,S.x);if(!j.ok)return wrong(j,el);
- clearGlow();const v=takeOut(S.B,k,i);flyOut(el,v);sfx('out');let pts=0;if(!S.hintedE){S.combo++;pts=15+2*Math.min(S.combo-1,10)}S.hintedE=false;
- S.score+=pts;S.need--;if(pts)flash(k,'+'+pts,true);draw();hud();
- if(S.need<=0)return speciesDone();msg(`✅ One electron left ${SUB[k].nm}. Remove <b>${S.need}</b> more.`,'good')}
-function wrong(j,el){S.combo=0;S.miss++;S.missSp++;if(!S.slip)S.slip=j.slip;sfx('bad');
- if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),420)}
- msg('🔎 '+j.why+mLink(j.method),'bad');
- if(S.mode==='learn')showHint(true);
- if(S.mode==='stack'){S.lives--;hud();if(S.lives<=0)return lose()}
- if(S.phase==='add'){S.fallT0=performance.now()}hud()}
-function tooSlow(){S.combo=0;S.miss++;S.missSp++;if(!S.slip)S.slip='slow';sfx('bad');const h=hintAdd(S.B,S.T);
- msg(`⏬ Too slow: that electron fell out! The next one goes in <b>${SUB[h.k].nm}</b>.`,'bad');
- if(S.mode==='stack'){S.lives--;hud();if(S.lives<=0)return lose()}newElectron();hud()}
-function hint(){if(!S.playing||S.lock||!ovClosed())return;showHint(false)}
-function showHint(free){clearGlow();
- if(S.phase==='add'){const h=hintAdd(S.B,S.T);if(!h)return;const el=boxEl(h.k,h.i);if(el)el.classList.add('glow');if(!free){S.hintedE=true;S.hinted=true}
-  if(free)return;const s=SUB[h.k],bx=S.B[h.k],why=s.boxes>1&&bx.some(b=>!b.length)?`Hund: one ↑ in each ${s.nm} box first.`:bx[h.i].length?'Every box has one, so pair it with ↓ (Pauli).':`${s.nm} is the lowest subshell with room (Aufbau).`;
-  msg(`💡 Next up: <b>${s.nm}</b>. ${why}${S.spin!==h.spin?' Tap <b>⇅</b> first.':''} <small>(This electron scores 0.)</small>`,'hint')}
- else if(S.phase==='remove'){const h=hintRemove(S.B);if(!h)return;const el=boxEl(h.k,h.i);if(el)el.classList.add('glow');if(!free){S.hintedE=true;S.hinted=true}
-  if(!free)msg(`💡 Remove from <b>${SUB[h.k].nm}</b>: the highest n goes first${SUB[h.k].l===0&&isTM(S.x.Z)?' (4s leave first!)':''}. <small>(This one scores 0.)</small>`,'hint')}}
-/* little effects (all skipped with reduced motion) */
-function fly(from,to){if(RM||!from||!to)return;const a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),f=document.createElement('div');f.className='flyer';f.textContent=S.spin==='u'?'↑':'↓';
- f.style.left=(a.left+a.width/2)+'px';f.style.top=(a.top+a.height/2)+'px';document.body.appendChild(f);requestAnimationFrame(()=>{f.style.transform=`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(.6)`;f.style.opacity='.2'});setTimeout(()=>f.remove(),240)}
-function flyOut(el,v){if(RM||!el)return;const b=el.getBoundingClientRect(),f=document.createElement('div');f.className='flyer';f.textContent=v==='d'?'↓':'↑';f.style.left=(b.left+b.width/2)+'px';f.style.top=(b.top+b.height/2)+'px';document.body.appendChild(f);
- requestAnimationFrame(()=>{f.style.transform='translate(0,-90px)';f.style.opacity='0'});setTimeout(()=>f.remove(),260)}
-function flash(k,txt,small){const r=$('ladder').querySelector(`.row[data-k="${k}"]`);if(!r)return;if(!small){r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash')}
- if(RM)return;const f=document.createElement('div');f.className='floater';f.innerHTML=txt;f.style.top=(r.offsetTop+r.offsetHeight/2+8)+'px';if(small)f.style.fontSize='14px';$('boardwrap').appendChild(f);setTimeout(()=>f.remove(),1000)}
-
-/* ---------- one atom or ion ---------- */
-function startSpecies(id){const x=sp(id);S.x=x;S.slip='';S.hinted=false;S.missSp=0;S.t0=Date.now();S.coreN=autoCore(x.Z);S.lock=false;clearGlow();
- if(S.def.core&&x.q===0){S.phase='core';S.B=emptyBoard();S.T=ionCfg(x.Z,0);S.coreKeys=new Set();draw();goal();newElectron();msg(`Shorthand: which noble gas core does ${x.sym} start from?`);return askCore()}
- const st=setup(x,x.q===0?S.coreN:0);S.B=st.B;S.T=st.T;S.phase=st.phase;S.need=x.q>0?x.q:0;setCore();draw();goal();newElectron();startMsg()}
-function setCore(){const g=S.coreN?neutralCfg(S.coreN):{};S.coreKeys=new Set(Object.keys(g).filter(k=>g[k]>0))}
-function goal(){const x=S.x;if(!x){const d=S.def;$('goal').innerHTML=d?`<span class="big">${S.mode==='rush'?'⏱️':S.mode==='learn'?'🎓':d.bonus?'🌗':'🪜'}</span><span>${S.mode==='rush'?'Stack Rush':(S.mode==='learn'?'Lesson ':'Level ')+(S.lv+1)+': '+d.title}<br><small>Tap Start</small></span>`:'';return}
- const what=x.q>0?`${x.sym} − ${x.q} e⁻`:x.q<0?`${x.sym} + ${-x.q} e⁻`:`${x.e} electron${x.e===1?'':'s'}`;
- $('goal').innerHTML=`<span class="big">${x.html}</span><span>${cap1(x.name)}<br><small>${what}</small></span><span class="gp">${S.mode==='rush'?'✔ '+S.made:(S.qi+1)+' / '+S.queue.length}</span>`}
-function speciesDone(){S.lock=true;clearGlow();const x=S.x,clean=!S.missSp&&!S.hinted,gen=S.gen;
- const pts=50+(clean?50:0);S.score+=pts;S.made++;
- track({topic:topicOf(x),correct:clean,slip:clean?'':(S.slip||'hint')});
- if(clean){J.correct++;S.cleanRun++;J.best=Math.max(J.best,S.cleanRun);xp(10)}else{S.cleanRun=0;xp(3)}
- if(x.q>0&&isTM(x.Z))J.tmIons++;if(x.q<0)J.anions++;badgeCheck();
- S.log.unshift(x);renderLog();sfx('atom');hud();const u=unpaired(S.B);
- const ask=S.def.core&&S.mode!=='rush';
- msg(`✅ <b>${x.html}</b> ${ask?'is built!':'= '+cfgText(x.Z,x.q)}${clean?' · <b>+100</b> clean!':' · +50'}<br><small>${ask?'':fullC(S.T)+' · '}${u} unpaired electron${u===1?'':'s'} (${u?'paramagnetic':'diamagnetic'})</small>`,'good');
- S.phase='';eonLook();
- if(ask)setTimeout(()=>{if(gen===S.gen)askConfig()},RM?200:900);
- else setTimeout(()=>{if(gen===S.gen)nextSpecies()},RM?700:1500)}
-function nextSpecies(){S.lock=false;if(!S.playing)return;
- if(S.mode==='rush'){let id;do id=pickR(S.queue);while(id===S.last&&S.queue.length>1);S.last=id;return startSpecies(id)}
- S.qi++;if(S.qi>=S.queue.length)return win();startSpecies(S.queue[S.qi])}
-function renderLog(){$('log').innerHTML=S.log.length?S.log.slice(0,10).map(x=>`<li><b>${x.html}</b>${cfgText(x.Z,x.q)}<small>${fullC(ionCfg(x.Z,x.q))}</small></li>`).join(''):'<li class="empty">Nothing yet. Finish an atom!</li>'}
+const can=()=>S.playing&&!S.lock&&ovClosed()&&performance.now()>=S.armAt;   /* armAt: a double tap on Start must not land on a row after the page scrolls */
+function setAct(){const p=S.phase;$('okBtn').classList.toggle('hidden',p!=='find');$('hintBtn').classList.toggle('hidden',p!=='find');$('nextBtn').classList.toggle('hidden',p!=='done');
+ $('rulePick').classList.toggle('hidden',p!=='rule');$('actRow').classList.toggle('one',p==='done');$('actRow').classList.toggle('hidden',p==='rule'||!S.playing&&p!=='find')}
+function startRoom(r){S.room=r;S.x=r.x;S.B=r.B;S.phase='find';S.missR=0;S.slip='';S.hinted=false;S.t0=Date.now();S.lock=false;S.coreN=autoCore(r.x.Z);
+ buildLadder(rowsFor([r.id]));draw();goal();$('rulePick').innerHTML='';setAct();
+ msg(`🛎️ <b>${r.x.html}</b> checked in with <b>${r.x.e}</b> electron${r.x.e===1?'':'s'}. Tap the row with the mistake, or tap <b>✅ Room is right</b>.`)}
+function tapRow(k){if(!can()||S.phase!=='find')return;ac();sfx('tap');const r=S.room;
+ if(r.kind!=='ok'&&(r.rows==='any'||r.rows.includes(k)))return found(k);
+ oops(rowEl(k),r.kind==='ok'?`🔎 ${SUB[k].nm} follows every rule. Check the other rows too.`:`🔎 ${SUB[k].nm} looks fine. Keep looking.`,r.kind==='ok'?'missedOk':'wrongRow')}
+function roomRight(){if(!can()||S.phase!=='find')return;ac();const r=S.room;
+ if(r.kind!=='ok')return oops($('okBtn'),'🔎 Look again: this room breaks a rule. Check it row by row, and count the electrons.','okWrong');
+ const clean=!S.missR&&!S.hinted;let pts=0;if(clean){S.combo++;pts=100+10*Math.min(S.combo-1,10)}S.score+=pts;sfx('fix');
+ msg(`✅ Right: this room follows every rule${pts?` · <b>+${pts}</b>`:''}.<br><small>${r.x.html} = ${cfgText(r.x.Z,r.x.q)}</small>`,'good');roomDone(clean)}
+function found(k){const r=S.room,first=!S.missR&&!S.hinted;S.phase='rule';clearMarks();
+ (r.rows==='any'?[...$('ladder').querySelectorAll('.row')].map(e=>e.dataset.k):r.rows).forEach(q=>{const e=rowEl(q);if(e)e.classList.add('sus')});
+ if(first){S.combo++;S.score+=50}sfx('ding');hud();
+ const ch=['aufbau','pauli','hund','count'];if(r.x.q>0&&isTM(r.x.Z))ch.push('ion');if(CLASS_EXC[r.x.Z])ch.push('exception');
+ $('rulePick').innerHTML=`<p class="rq">${r.rows==='any'?'Something’s off with this room.':`Found it in ${SUB[k].nm}!`} Which rule does it break?</p><div class="picks">${ch.map((c,i)=>`<button type="button" class="pick" data-r="${c}"><span class="rk">${i+1}</span><span class="rt">${RULES[c][0]} <b>${RULES[c][1]}</b></span><small>${RULES[c][2]}</small></button>`).join('')}</div>`;
+ $('rulePick').querySelectorAll('.pick').forEach(b=>b.onclick=()=>pickRule(b));setAct();
+ msg(`🔎 ${first?'<b>+50</b> ':''}You found the mistake. Now pick the rule it breaks.`,'good');
+ if(window.ddView&&phone())try{ddView.reveal($('rulePick'),{block:'nearest',margin:84})}catch(e){}}
+function whyNot(c,r){const x=r.x,n=x.Z>36?5:4;
+ return {pauli:'Pauli is fine: every box here has ↑↓ or one arrow, never two the same way.',
+  hund:'Hund is fine: in each subshell the single electrons spread out first and point the same way.',
+  aufbau:'The filling order is fine: each subshell fills in Diagonal Method order.',
+  count:`The count is right: ${x.html} has ${x.e} electrons, and so does this room.`,
+  ion:r.kind==='count'?`It’s not about which electrons left: none left at all. Count them.`:`The right electrons already left (${n}s first), so that’s not it.`,
+  exception:x.q?`The exceptions are about the neutral atoms Cr and Cu. ${x.html} is an ion.`:`This room isn’t about the exception. Look for another problem.`}[c]}
+function pickRule(b){if(!can()||S.phase!=='rule'||b.disabled)return;ac();const r=S.room,c=b.dataset.r;
+ if(c!==r.rule){b.classList.add('wrong');b.disabled=true;return oops(b,'🔎 '+whyNot(c,r)+' Try another rule.','rule:'+c)}
+ b.classList.add('right');$('rulePick').querySelectorAll('.pick').forEach(p=>p.disabled=true);
+ const clean=!S.missR&&!S.hinted;let pts=0;if(clean){S.combo++;pts=50+10*Math.min(S.combo-1,10)}S.score+=pts;sfx('fix');
+ if(r.rule==='hund')J.hund++;if(r.rule==='aufbau')J.aufbau++;if(r.rule==='ion')J.fours++;
+ S.B=r.fix;draw();clearMarks();
+ const ch=new Set(SUBS.map(s=>s.k).filter(k=>JSON.stringify(r.B[k])!==JSON.stringify(r.fix[k])));
+ $('ladder').querySelectorAll('.row').forEach(e=>{if(ch.has(e.dataset.k)){e.classList.remove('fixed');void e.offsetWidth;e.classList.add('fixed')}});
+ msg(`✅ <b>Right!</b>${pts?` <b>+${pts}</b>`:''} ${r.why}${mLink(RULE_METHOD[r.rule])}<br><small>Fixed: ${r.x.html} = ${cfgText(r.x.Z,r.x.q)}</small>`,'good');roomDone(clean)}
+function oops(el,text,slip){S.combo=0;S.miss++;S.missR++;if(!S.slip)S.slip=slip;sfx('bad');shake(el);
+ const r=S.room;msg(text+(r.rule&&S.phase==='rule'?mLink(RULE_METHOD[r.rule]):''),'bad');
+ if(S.mode==='learn'&&S.phase==='find')showWhere();
+ if(S.mode==='stack'){S.lives--;hud();if(S.lives<=0)return lose()}hud()}
+function showWhere(){const r=S.room;clearMarks();if(r.kind==='ok')$('okBtn').classList.add('glow');else(r.rows==='any'?[...$('ladder').querySelectorAll('.row')].map(e=>e.dataset.k):r.rows).forEach(k=>{const e=rowEl(k);if(e)e.classList.add('glow')})}
+function hint(){if(!can()||S.phase!=='find')return;const r=S.room;S.hinted=true;showWhere();
+ msg('💡 '+(r.kind==='ok'?'Check every rule in every row, and count the electrons. Maybe nothing is wrong!':r.rows==='any'?`Count the electrons: ${r.x.html} should have <b>${r.x.e}</b> (the gray core counts too).`:`Look closely at the glowing row${r.rows.length>1?'s':''}.`)+' <small>(This room scores less.)</small>','hint')}
+function roomDone(clean){const r=S.room,gen=S.gen;S.phase='done';S.made++;J.rooms++;
+ track({topic:topicOf(r),correct:clean,slip:clean?'':(S.slip||'hint')});
+ if(clean){J.correct++;S.cleanRun++;J.best=Math.max(J.best,S.cleanRun);xp(10);if(r.x.q<0)J.anions++}else{S.cleanRun=0;xp(3)}
+ badgeCheck();S.log.unshift(r);renderLog();hud();setAct();
+ if(S.mode==='rush')setTimeout(()=>{if(gen===S.gen&&S.phase==='done'&&S.room===r)nextRoom()},RM?600:1400);
+ else $('nextBtn').focus({preventScroll:true})}
+function rushRoom(){for(let t=0;t<60;t++){const id=pickR(S.def.pool);if(id===S.last)continue;const r=makeRoom(id,Math.random()<RUSH_OK?'ok':pickR(ALLK),rowsFor([id]));if(r){S.last=id;return r}}return makeRoom('C','ok',rowsFor(['C']))}
+function nextRoom(){if(!S.playing)return;S.lock=false;
+ if(S.mode==='rush')return startRoom(rushRoom());
+ S.qi++;if(S.qi>=S.queue.length)return win();startRoom(S.queue[S.qi])}
+function goal(){const x=S.x;if(!x){const d=S.def;$('goal').innerHTML=d?`<span class="big">${S.mode==='rush'?'⏱️':S.mode==='learn'?'🎓':d.bonus?'🌗':'🛎️'}</span><span>${S.mode==='rush'?'Inspector Rush':(S.mode==='learn'?'Lesson ':'Level ')+(S.lv+1)+': '+d.title}<br><small>Tap Start</small></span>`:'';return}
+ const what=x.q?`${x.Z} ${x.q>0?'−':'+'} ${Math.abs(x.q)} = ${x.e} electrons`:`${x.e} electron${x.e===1?'':'s'}`;
+ $('goal').innerHTML=`<span class="big">${x.html}</span><span>${cap1(x.name)}<br><small>${what}</small></span><span class="gp">${S.mode==='rush'?'✔ '+S.made:'Room '+(S.qi+1)+' / '+S.queue.length}</span>`}
+function renderLog(){$('log').innerHTML=S.log.length?S.log.slice(0,10).map(r=>`<li><b>${r.x.html}</b>${r.rule?RULES[r.rule][0]+' '+RULES[r.rule][1]:'✅ No mistake'}<small>${cfgText(r.x.Z,r.x.q)}</small></li>`).join(''):'<li class="empty">No rooms yet. Start inspecting!</li>'}
 
 /* ---------- overlays ---------- */
 const phone=()=>matchMedia('(max-width:700px)').matches;
-function ovShow(html){$('ovBox').innerHTML=html;$('ov').classList.remove('hidden');ovFit();$('ladder').inert=true;$('actRow').inert=true;pause()}
+function ovShow(html){$('ovBox').innerHTML=html;$('ov').classList.remove('hidden');ovFit();$('ladder').inert=true;$('actRow').inert=true;$('rulePick').inert=true;pause()}
 function ovFit(){const bw=$('boardwrap');bw.style.minHeight=!$('ov').classList.contains('hidden')?Math.max($('board').offsetHeight,$('ovBox').offsetHeight+20)+'px':''}
 if(window.ResizeObserver)new ResizeObserver(ovFit).observe($('ovBox'));
-function ovHide(){$('ov').classList.add('hidden');$('boardwrap').style.minHeight='';$('ladder').inert=false;$('actRow').inert=false;if(!document.hidden)resume()}
-function pfbView(){if(window.ddView&&phone())try{ddView.reveal($('pfb'),{block:'nearest',margin:84})}catch(e){}}
-function askCore(){const x=S.x,q=coreQ(x.id);let missed=false;
- ovShow(`<p class="ovk">Noble-gas shorthand</p><div class="big">${x.sym}</div><p id="ovT" style="text-align:center;font-weight:800">${cap1(x.name)} has <b>${x.Z}</b> electrons. Which core does it start from?</p>
- <div class="picks">${q.opts.map(N=>`<button type="button" class="pick" data-n="${N}">[${NSYM[N]}] <small>${N} e⁻</small></button>`).join('')}</div><div class="pfb" id="pfb" role="status" aria-live="polite"></div>`);
- $('ovBox').querySelectorAll('.pick').forEach(b=>b.onclick=()=>{const N=+b.dataset.n;if(b.disabled)return;
-  if(N!==q.right){b.classList.add('wrong');b.disabled=true;sfx('bad');S.combo=0;if(!missed){missed=true;S.miss++;S.missSp++;if(!S.slip)S.slip='core'}$('pfb').innerHTML=`<span class="bad">🔎 ${q.whyNot[N]}</span>`;pfbView();hud();return}
-  b.classList.add('right');$('ovBox').querySelectorAll('.pick').forEach(p=>p.disabled=true);sfx('ding');if(!missed)S.score+=20;
-  $('pfb').innerHTML=`<span class="good">✅ [${NSYM[N]}] = ${fullC(neutralCfg(N))}. It fills in gray.</span>`;
-  setTimeout(()=>{if(S.x!==x)return;fillCounts(S.B,neutralCfg(N));S.phase='add';setCore();draw();ovHide();newElectron();startMsg();hud()},RM?300:900)});
- setTimeout(()=>{const f=$('ovBox').querySelector('.pick');if(f)f.focus({preventScroll:true})},60)}
-function askConfig(){const x=S.x,q=configQ(x.id),opts=shuf(q.options);let missed=false;
- ovShow(`<p class="ovk">You built ${x.html}</p><p style="text-align:center;font-size:14px">${fullC(S.T)}</p><p id="ovT" style="text-align:center;font-weight:900">Which is its noble-gas configuration?</p>
- <div class="picks one">${opts.map((o,i)=>`<button type="button" class="pick" data-i="${i}">${o}</button>`).join('')}</div><div class="pfb" id="pfb" role="status" aria-live="polite"></div>`);
- $('ovBox').querySelectorAll('.pick').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i];if(b.disabled)return;
-  if(o!==q.answer){b.classList.add('wrong');b.disabled=true;sfx('bad');S.combo=0;if(!missed){missed=true;S.miss++;track({topic:'Noble-gas shorthand (pick)',correct:false,slip:q.slip[o]||'other'})}
-   $('pfb').innerHTML=`<span class="bad">🔎 ${q.whyNot[o]||'Not quite.'} Try again.</span>${mCard('econf.config')}`;pfbView();hud();return}
-  b.classList.add('right');$('ovBox').querySelectorAll('.pick').forEach(p=>{p.disabled=true;if(p!==b)p.classList.add('hidden')});
-  if(!missed){S.score+=50;J.cores++;xp(5);badgeCheck();track({topic:'Noble-gas shorthand (pick)',correct:true,slip:''})}sfx('ding');hud();
-  $('pfb').innerHTML=`<span class="good">✅ ${missed?'':'<b>+50</b> '}${q.why}</span><button type="button" class="dd-btn dd-wide" id="goOn">Next →</button>`;$('goOn').onclick=()=>{ovHide();msg(`✅ <b>${x.html}</b> = ${q.answer}`,'good');nextSpecies()};$('goOn').focus({preventScroll:true});pfbView()});
- setTimeout(()=>{const f=$('ovBox').querySelector('.pick');if(f)f.focus({preventScroll:true})},60)}
+function ovHide(){$('ov').classList.add('hidden');$('boardwrap').style.minHeight='';$('ladder').inert=false;$('actRow').inert=false;$('rulePick').inert=false;if(!document.hidden)resume()}
 
 /* ---------- levels ---------- */
 function curLevels(){return S.mode==='rush'?[]:levelsFor(S.mode,S.course)}
 function startLevel(idx){S.gen++;S.introOpen=false;S.playing=false;S.pauseAt=0;ovHide();const L=curLevels();
- if(S.mode==='rush'){S.def={id:'rush',title:'Stack Rush',pool:RUSH_POOL[S.course],fall:8};S.queue=S.def.pool.slice()}
+ if(S.mode==='rush'){S.def={id:'rush',title:'Inspector Rush',pool:RUSH_POOL[S.course]};S.queue=[]}
  else{S.lv=Math.max(0,Math.min(idx||0,L.length-1));S.def=L[S.lv];const list=S.def.sp||S.def.pool;
-  S.queue=S.def.pool?shuf(list).slice(0,S.def.n||list.length):S.def.n?shuf(list.map((s,i)=>i)).slice(0,S.def.n).sort((a,b)=>a-b).map(i=>list[i]):list.slice();
+  const ids=S.def.pool?shuf(list).slice(0,S.def.n||list.length):S.def.n?shuf(list.map((s,i)=>i)).slice(0,S.def.n).sort((a,b)=>a-b).map(i=>list[i]):list.slice();
+  S.queue=planRooms(ids,S.def.kinds,1+Math.floor(Math.random()*(ids.length-1)));
   ui.lv[S.mode]=S.lv;saveUI()}
- Object.assign(S,{score:0,combo:0,miss:0,made:0,qi:-1,lives:S.mode==='stack'?LIVES:Infinity,x:null,phase:'',coreN:0,coreKeys:new Set(),cleanRun:0,lastSec:-1,last:''});
- buildLadder(rowsFor(S.queue));S.B=emptyBoard();S.T={};draw();goal();newElectron();hud();renderLv();video();
- $('modeTitle').textContent=S.mode==='rush'?'Stack Rush':S.mode==='learn'?'Electron School':'Stack Levels';
- msg(S.mode==='rush'?'Build as many atoms and ions as you can in 90 seconds.':'Tap <b>Start</b> when you’re ready.');intro()}
-function intro(){S.introOpen=true;const d=S.def,M=id=>mCard(id);let h;
- if(S.mode==='learn')h=`<p class="ovk">Lesson ${S.lv+1} of ${curLevels().length}${d.bonus?' · Bonus':''}</p><h3 id="ovT">${d.title}</h3><ul>${d.intro.map(p=>`<li>${p}</li>`).join('')}</ul>${M(d.method)}<p class="tip" style="text-align:center">You’ll build ${S.queue.map(i=>sp(i).html).join(', ')}. No timer.</p>`;
- else if(S.mode==='stack')h=`<p class="ovk">Level ${S.lv+1} of ${curLevels().length}${d.bonus?' · Bonus':''}</p><h3 id="ovT">${d.title}</h3><p style="text-align:center;font-weight:800">Build ${S.queue.length}: ${S.queue.map(i=>sp(i).html).join(', ')}</p><p>❤️ ${LIVES} lives. A wrong drop or an electron that falls out costs one. Each electron falls in ${d.fall} seconds.</p>${d.core?'<p>🗝️ Shorthand level: pick the noble-gas core first, then the configuration at the end.</p>':''}`;
- else h=`<p class="ovk">Test yourself</p><h3 id="ovT">Stack Rush</h3><p>⏱️ ${RUSH_SEC} seconds. Atoms and ions in a random mix. The electrons fall faster as you go.</p><p>Mistakes reset your combo. Best so far: <b>${J.rush}</b>.</p>`;
+ Object.assign(S,{score:0,combo:0,miss:0,made:0,qi:-1,lives:S.mode==='stack'?LIVES:Infinity,x:null,room:null,phase:'',coreN:0,cleanRun:0,lastSec:-1,last:''});
+ const first=S.queue[0];buildLadder(rowsFor([first?first.id:'Ne']));S.B=emptyBoard();draw();goal();$('rulePick').innerHTML='';setAct();hud();renderLv();video();
+ $('modeTitle').textContent=MODES.find(m=>m.id===S.mode).title;
+ msg(S.mode==='rush'?'Inspect as many rooms as you can in 90 seconds.':'Tap <b>Start</b> when you’re ready.');intro()}
+function intro(){S.introOpen=true;const d=S.def;let h;
+ if(S.mode==='learn')h=`<p class="ovk">Lesson ${S.lv+1} of ${curLevels().length}${d.bonus?' · Bonus':''}</p><h3 id="ovT">${d.title}</h3><ul>${d.intro.map(p=>`<li>${p}</li>`).join('')}</ul>${mCard(d.method)}<p class="tip" style="text-align:center">Guests: ${S.queue.map(r=>r.x.html).join(', ')}. No timer.</p>`;
+ else if(S.mode==='stack')h=`<p class="ovk">Level ${S.lv+1} of ${curLevels().length}${d.bonus?' · Bonus':''}</p><h3 id="ovT">${d.title}</h3><p style="text-align:center;font-weight:800">Inspect ${S.queue.length} rooms: ${S.queue.map(r=>r.x.html).join(', ')}</p><p>Most rooms have one mistake; at least one has none. ❤️ ${LIVES} lives: a wrong tap or a wrong rule costs one.</p>`;
+ else h=`<p class="ovk">Test yourself</p><h3 id="ovT">Inspector Rush</h3><p>⏱️ ${RUSH_SEC} seconds. Atoms and ions in a random mix, every kind of mistake, and some rooms with none.</p><p>Mistakes reset your combo. Best so far: <b>${J.rush}</b>.</p>`;
  let sc=!J.seen.lobby?'lobby':S.mode!=='rush'&&SCENE[d.id];if(sc&&J.seen[sc])sc='';S.scene=sc;
- h=(sc?ART('scene-'+sc,'scene'):S.mode==='learn'?ART(d.id==='hund'||d.id==='anion'?'por-dawn':'por-upton','por'):'')+h;
+ h=(sc?ART('scene-'+sc,'scene'):S.mode==='learn'?ART(['hund','count','anion'].includes(d.id)?'por-dawn':'por-upton','por'):'')+h;
  ovShow(h+`<button type="button" class="dd-btn dd-wide" id="goBtn">Start →</button>`);$('goBtn').onclick=begin}
-function begin(){if(S.scene){J.seen[S.scene]=1;saveJ();S.scene=''}S.introOpen=false;ac();ovHide();S.playing=true;S.armAt=performance.now()+450;S.pauseAt=0;if(S.mode==='rush')S.rushEnd=performance.now()+RUSH_SEC*1000;S.t0=Date.now();nextSpecies();goTop()}
+function begin(){if(S.scene){J.seen[S.scene]=1;saveJ();S.scene=''}S.introOpen=false;ac();ovHide();S.playing=true;S.armAt=performance.now()+450;S.pauseAt=0;if(S.mode==='rush')S.rushEnd=performance.now()+RUSH_SEC*1000;S.t0=Date.now();nextRoom();goTop()}
 function stars(){return S.miss===0?3:S.miss<=2?2:1}
-function win(){S.playing=false;const d=S.def,st=stars(),L=curLevels(),last=S.lv>=L.length-1;sfx('win');if(window.ddParty)try{ddParty.big()}catch(e){}confetti();
+function win(){S.playing=false;S.phase='';setAct();const d=S.def,st=stars(),L=curLevels(),last=S.lv>=L.length-1;sfx('win');if(window.ddParty)try{ddParty.big()}catch(e){}confetti();
  if(S.mode==='learn')J.learn[d.id]=1;else J.stack[d.id]=Math.max(J.stack[d.id]||0,st);xp(S.mode==='learn'?20:10*st);badgeCheck();
  if(!last){ui.lv[S.mode]=S.lv+1;saveUI()}renderLv();
  const grad=S.mode==='learn'&&last&&!J.seen.graduate;if(grad){J.seen.graduate=1;saveJ()}
- ovShow(`${grad?ART('scene-graduate','scene'):ART('por-pair-cheer','por')}<p class="ovk">${S.mode==='learn'?'Lesson done':'Level clear'}</p><h3 id="ovT">${d.title}</h3>${S.mode==='stack'?`<div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>`:''}<div class="big">${S.score}</div><p style="text-align:center">${S.miss?`${S.miss} mistake${S.miss>1?'s':''}. `:'No mistakes! '}${S.mode==='stack'&&st<3?'Clear it with 0 mistakes for ★★★.':''}</p>
- ${last?`<p style="text-align:center">${S.mode==='learn'?'🎓 You finished Electron School! Try <b>Stack Levels</b> next.':'🪜 That was the last level. Try <b>Stack Rush</b>!'}</p>`:''}
+ ovShow(`${grad?ART('scene-graduate','scene'):ART('por-pair-cheer','por')}<p class="ovk">${S.mode==='learn'?'Lesson done':'Floor inspected'}</p><h3 id="ovT">${d.title}</h3>${S.mode==='stack'?`<div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>`:''}<div class="big">${S.score}</div><p style="text-align:center">${S.miss?`${S.miss} mistake${S.miss>1?'s':''}. `:'No mistakes! '}${S.mode==='stack'&&st<3?'Clear it with 0 mistakes for ★★★.':''}</p>
+ ${last?`<p style="text-align:center">${S.mode==='learn'?'🎓 You finished Inspector School! Try <b>Inspection Levels</b> next.':'🏨 That was the last level. Try <b>Inspector Rush</b>!'}</p>`:''}
  <div class="row2">${last?'':`<button type="button" class="dd-btn" id="nextLv">Next ${S.mode==='learn'?'lesson':'level'} →</button>`}<button type="button" class="${last?'dd-btn':'dd-btn-quiet'}" id="again">↻ Play again</button></div>`);
  if($('nextLv')){$('nextLv').onclick=()=>{startLevel(S.lv+1);goTop()};$('nextLv').focus({preventScroll:true})}$('again').onclick=()=>startLevel(S.lv)}
 function lose(){S.playing=false;S.lock=true;sfx('bad');
- ovShow(`${ART('por-upton-oops','por')}<p class="ovk">Out of lives</p><h3 id="ovT">${S.def.title}</h3><p>You built ${Math.max(0,S.qi)} of ${S.queue.length}. Tip: tap <b>💡 Hint</b> when you’re not sure (it costs no lives), and read why each drop bounced.</p><button type="button" class="dd-btn dd-wide" id="again">↻ Try again</button>`);
+ ovShow(`${ART('por-upton-oops','por')}<p class="ovk">Out of lives</p><h3 id="ovT">${S.def.title}</h3><p>You inspected ${Math.max(0,S.qi)} of ${S.queue.length} rooms. Tip: tap <b>💡 Hint</b> when you’re not sure (it costs no lives), and read why each answer was wrong.</p><button type="button" class="dd-btn dd-wide" id="again">↻ Try again</button>`);
  $('again').onclick=()=>startLevel(S.lv);$('again').focus({preventScroll:true})}
-function endRush(){S.playing=false;S.lock=true;const best=S.score>J.rush;J.rush=Math.max(J.rush,S.score);xp(Math.min(30,Math.round(S.score/50)));badgeCheck();sfx('win');if(window.ddParty)try{ddParty.big()}catch(e){}confetti();
- ovShow(`${ART('por-pair-cheer','por')}<p class="ovk">Time!</p><h3 id="ovT">Stack Rush</h3><div class="big">${S.score}</div><p style="text-align:center">${S.made} finished · ${S.miss} mistake${S.miss===1?'':'s'}${best?' · 🏆 New best!':` · Best ${J.rush}`}</p><button type="button" class="dd-btn dd-wide" id="again">↻ Play again</button>`);
+function endRush(){S.playing=false;S.lock=true;S.phase='';setAct();const best=S.score>J.rush;J.rush=Math.max(J.rush,S.score);xp(Math.min(30,Math.round(S.score/50)));badgeCheck();sfx('win');if(window.ddParty)try{ddParty.big()}catch(e){}confetti();
+ ovShow(`${ART('por-pair-cheer','por')}<p class="ovk">Time!</p><h3 id="ovT">Inspector Rush</h3><div class="big">${S.score}</div><p style="text-align:center">${S.made} room${S.made===1?'':'s'} · ${S.miss} mistake${S.miss===1?'':'s'}${best?' · 🏆 New best!':` · Best ${J.rush}`}</p><button type="button" class="dd-btn dd-wide" id="again">↻ Play again</button>`);
  $('again').onclick=()=>startLevel(0);$('again').focus({preventScroll:true})}
 function hud(){const set=(id,v)=>{const e=$(id);if(e.textContent!==String(v)){e.textContent=v;const p=e.parentElement;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}};
  set('hScore',S.score);set('hCombo',S.combo);
@@ -647,46 +672,46 @@ function renderLv(){const L=curLevels();
  const on=$('lvRow').querySelector('.lv.on');if(on){const r=$('lvRow');r.scrollLeft=Math.max(0,on.offsetLeft-r.clientWidth/2)}}
 /* ---------- modes, course, panels ---------- */
 function goTop(){if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}
-function buildModes(){const fresh=!J.xp&&!J.correct;$('modes').innerHTML=GROUPS.map(g=>[g,MODES.filter(m=>m.group===g)]).filter(([,ms])=>ms.length).map(([g,ms],gi)=>`<div class="dd-mgroup" style="--n:${ms.length}"><h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ms.map(m=>`<button type="button" class="mode ${m.id===S.mode?'on':''}" aria-pressed="${m.id===S.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic art"><img src="assets/mode-${m.id==='learn'?'school':m.id}.webp" alt="" onerror="this.parentNode.classList.remove('art');this.parentNode.textContent='${m.icon}'"></span><b>${m.title}${fresh&&m===MODES[0]?'<span class="dd-start">Start here</span>':''}</b><small>${m.id==='stack'?levelsFor('stack',S.course).length+' levels: atoms, ions, shorthand':m.short}</small></button>`).join('')+'</div>').join('');
+function buildModes(){const fresh=!J.xp&&!J.rooms;$('modes').innerHTML=GROUPS.map(g=>[g,MODES.filter(m=>m.group===g)]).filter(([,ms])=>ms.length).map(([g,ms],gi)=>`<div class="dd-mgroup" style="--n:${ms.length}"><h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ms.map(m=>`<button type="button" class="mode ${m.id===S.mode?'on':''}" aria-pressed="${m.id===S.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic art"><img src="assets/mode-${m.id==='learn'?'school':m.id}.webp" alt="" onerror="this.parentNode.classList.remove('art');this.parentNode.textContent='${m.icon}'"></span><b>${m.title}${fresh&&m===MODES[0]?'<span class="dd-start">Start here</span>':''}</b><small>${m.id==='stack'?levelsFor('stack',S.course).length+' levels: atoms, ions, exceptions':m.short}</small></button>`).join('')+'</div>').join('');
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;ui.mode=S.mode;saveUI();buildModes();startLevel(ui.lv[S.mode]||0);goTop()})}
 function buildCourses(){$('coursePick').innerHTML=COURSES.map(c=>`<button type="button" class="${c===S.course?'on':''}" aria-pressed="${c===S.course}" data-c="${c}">CHEM ${c}</button>`).join('');
  $('coursePick').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(S.course===b.dataset.c)return;S.course=b.dataset.c;ui.course=S.course;saveUI();buildCourses();buildModes();startLevel(S.mode==='rush'?0:Math.min(S.lv,curLevels().length-1))})}
 const mmss=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
-function video(){const d=S.def||{},v=VIDEO_FOR[d.core||/Exception|Noble|Row/.test(d.topic||'')?'cfg':'orb'];const src=`https://www.youtube.com/embed/${v[0]}?start=${v[1]}&rel=0`;
+function video(){const d=S.def||{},v=VIDEO_FOR[/Exception|Row|Cation|Anion|4s/.test(d.topic||'')?'cfg':'orb'];const src=`https://www.youtube.com/embed/${v[0]}?start=${v[1]}&rel=0`;
  $('vidCard').innerHTML=`<small>🎯 Matched to this level</small><b>${esc(v[2])}</b><div class="tip">Starts at ${mmss(v[1])}</div>`;
  $('player').dataset.want=src;if($('videoPanel').open&&$('player').src!==src)$('player').src=src}
 $('videoPanel').addEventListener('toggle',()=>{if($('videoPanel').open&&!$('player').src)$('player').src=$('player').dataset.want});
 function renderRef(){const M=id=>mCard(id).replace('How we do it in class: ','');
- $('refBody').innerHTML=`<div class="refcard"><b>Filling order (Diagonal Method)</b><div>${DIAG} …</div></div>
- <div class="refcard"><b>Aufbau</b><div>Fill the lowest energy subshell first. 4s fills before 3d.</div></div>
- <div class="refcard"><b>Pauli</b><div>2 electrons per box (orbital), opposite spins ↑↓.</div></div>
- <div class="refcard"><b>Hund’s rule</b><div>Same subshell: one ↑ in each box first, then pair them.</div></div>
- <div class="refcard"><b>Holds</b><div>s 2 · p 6 · d 10 (boxes: s 1, p 3, d 5)</div></div>
- <div class="refcard"><b>Ions</b><div>Cations lose from the highest n first (4s leave first!). Anions add electrons.</div></div>
- <div class="refcard"><b>Exceptions</b><div>Cr, Mo: s${SUP(1)}d${SUP(5)}. Cu, Ag, Au: s${SUP(1)}d${SUP(10)}.</div></div>
+ $('refBody').innerHTML=`<div class="refcard"><b>⬆️ Aufbau (filling order)</b><div>${DIAG} … Lowest energy first: 4s fills before 3d.</div></div>
+ <div class="refcard"><b>⇅ Pauli</b><div>2 electrons per box (orbital), opposite spins ↑↓.</div></div>
+ <div class="refcard"><b>🏠 Hund’s rule</b><div>Same subshell: one ↑ in each box first, then pair them.</div></div>
+ <div class="refcard"><b>🔢 Electron count</b><div>Atom: the atomic number. Cation: subtract the charge. Anion: add it. s holds 2 · p 6 · d 10.</div></div>
+ <div class="refcard"><b>➖ Ions</b><div>Cations lose from the highest n first: 4s leave first!</div></div>
+ <div class="refcard"><b>🌗 Exceptions</b><div>Cr, Mo: s${SUP(1)}d${SUP(5)}. Cu, Ag, Au: s${SUP(1)}d${SUP(10)}.</div></div>
  <p class="tip"><b>Dr. Dan’s class methods</b></p>${['econf.config','econf.orbitalDiagram','econf.ions','econf.exceptions','econf.valence'].map(M).join('')}`}
-$('flipBtn').onclick=flip;$('eon').onclick=flip;$('hintBtn').onclick=hint;
+$('okBtn').onclick=roomRight;$('hintBtn').onclick=hint;$('nextBtn').onclick=()=>{if(S.phase==='done')nextRoom()};
 $('sndBtn').setAttribute('aria-pressed',SND);$('sndBtn').textContent=SND?'🔊 Sound':'🔇 Sound';
 $('sndBtn').onclick=()=>{SND=!SND;ui.snd=SND;saveUI();$('sndBtn').setAttribute('aria-pressed',SND);$('sndBtn').textContent=SND?'🔊 Sound':'🔇 Sound'};
 {let armed=0;$('resetBtn').onclick=()=>{if(!armed){$('resetBtn').textContent='Tap again to confirm';armed=setTimeout(()=>{armed=0;$('resetBtn').textContent='Reset progress'},4000);return}clearTimeout(armed);armed=0;J=jBlank();saveJ();$('resetBtn').textContent='Reset progress';renderJ();renderLv();buildModes()}}
 if(!matchMedia('(max-width:1000px)').matches){$('journey').open=true;$('refPanel').open=true}
-/* keyboard: Space or F flips, H hints (boxes are buttons: Tab to one, Enter drops) */
+/* keyboard: rows are buttons (Tab, Enter). 1–6 pick a rule, R = room is right, H = hint, N = next room */
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(t)||e.target.isContentEditable)return;
  if(!ovClosed())return;const k=e.key.toLowerCase();
- if(k==='f'||(k===' '&&t!=='BUTTON'&&t!=='SUMMARY')){e.preventDefault();flip()}else if(k==='h'){hint()}});
-/* Self-audit: run audit() in the browser console. Builds every level's queue and checks rows and configuration picks. */
-function audit(){const bad=[];for(const c of COURSES)for(const m of['learn','stack']){for(const l of levelsFor(m,c)){const list=l.sp||l.pool,R=rowsFor(list);
-  for(const id of list){const x=sp(id);for(const k in ionCfg(x.Z,x.q))if(SUB[k]&&SUB[k].i>R.max)bad.push(`${l.id}: ${id} needs ${k}`);if(x.Z>2){const q=configQ(id);if(q.options.length!==4)bad.push(id+': choices')}}}}
- return bad.length?bad:'OK'}
+ if(S.phase==='rule'&&/^[1-6]$/.test(k)){const b=$('rulePick').querySelectorAll('.pick')[+k-1];if(b){e.preventDefault();pickRule(b)}}
+ else if(S.phase==='find'&&k==='r')roomRight();else if(S.phase==='find'&&k==='h')hint();else if(S.phase==='done'&&k==='n')nextRoom()});
+/* Self-audit: run audit() in the browser console. Plans every level 30 times and checks each room with the inspector's own rules. */
+function audit(){const bad=[];for(const c of COURSES)for(const m of['learn','stack'])for(const l of levelsFor(m,c))for(let t=0;t<30;t++){const list=l.sp||l.pool;
+  for(const r of planRooms(list,l.kinds,0)){const f=faults(r.B,r.x);if(f.join()!==(r.rule||''))bad.push(`${l.id} ${r.id} ${r.kind}: ${f}`);if(faults(r.fix,r.x).length)bad.push(`${l.id} ${r.id}: fix breaks a rule`)}}
+ return bad.length?[...new Set(bad)]:'OK'}
 buildCourses();buildModes();renderJ();renderLog();renderRef();
 {const L=curLevels(),pl=parseInt(params.get('level'),10);startLevel(pl>0?Math.min(pl,L.length||1)-1:(ui.lv[S.mode]||0))}
 requestAnimationFrame(loop);
 addEventListener('load',()=>{renderRef();if(S.introOpen&&!ovClosed()&&!S.playing)intro()});
-if(window.ddTour)ddTour.init({id:'electronstacker',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!J.xp&&!J.correct&&!params.get('mode')});
+if(window.ddTour)ddTour.init({id:'electronstacker',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!J.xp&&!J.rooms&&!params.get('mode')});
 /* 📺 Present to class (present.js): ?present or Shift+P sends "pick the configuration" questions to the Final Boss Class Game */
 function cgpMake(n){const out=[],seen=new Set(),pool=RUSH_POOL[S.course].filter(id=>sp(id).Z>2);
- for(let k=0;k<n*20&&out.length<n;k++){const id=pickR(pool);if(seen.has(id))continue;seen.add(id);const q=configQ(id),w=q.options.slice(1);
-  out.push({t:topicOf(sp(id)),q:q.prompt,c:[q.answer,...w],x:['',...w.map(o=>q.whyNot[o]||'')],h:q.hint,w:q.why})}
+ for(let k=0;k<n*20&&out.length<n;k++){const id=pickR(pool);if(seen.has(id))continue;seen.add(id);const q=configQ(id),w=q.options.slice(1),x=sp(id);
+  out.push({t:x.q?'Ions':'Electron configurations',q:q.prompt,c:[q.answer,...w],x:['',...w.map(o=>q.whyNot[o]||'')],h:q.hint,w:q.why})}
  return out}
 addEventListener('DOMContentLoaded',()=>{if(window.CGPresent)CGPresent.init({src:GAME_NAME,icon:GAME_ICON,get course(){return S.course},make:cgpMake,hostIn:'#practice'})});
 </script>
