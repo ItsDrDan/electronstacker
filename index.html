@@ -6,7 +6,8 @@
  Every guest's room is an orbital diagram with at most one planted mistake (makeRoom). The student taps the
  row (subshell) with the mistake, or "Room is right", then picks the rule it breaks: Aufbau (incl. 4s before 3d),
  Pauli, Hund, electron count (atoms, and ions drawn as the neutral atom), 4s leave first (cations), exceptions
- (Cr, Cu; Mo, Ag in 1A). The room then gets fixed with the reason. faults() is an independent check that every
+ (Cr, Cu; Mo, Ag in 1A). Then the student fixes the room box by box (tapFix: '' → ↑ → ↑↓ → ''; done when faults() is empty);
+ Inspector Rush fixes it for them. faults() is an independent check that every
  room breaks exactly its one rule (tools/check.js and audit()).
  Modes: 🎓 Inspector School (9 lessons) → 🛎️ Inspection Levels (13 in 3A, 15 in 1A) → ⏱️ Inspector Rush (90 s).
  Shared pieces: chemparse, tour.v2, track, present, icons, embed, party, methods.v1 (class method cards econf.*).
@@ -103,6 +104,9 @@ button.row:hover{background:#ffffff14}button.row:focus-visible{outline:3px solid
 .row.sus{background:#f7c96833;box-shadow:inset 0 0 0 2px #f7c968}.row.glow{box-shadow:inset 0 0 0 3px #f7c968;animation:glowR 1s infinite}@keyframes glowR{50%{box-shadow:inset 0 0 0 3px #fff3c9}}
 .row.shake{animation:shake .38s;background:#e0675a44}.row.fixed{animation:fixed 1.2s}@keyframes fixed{0%,40%{background:#8fd8c880}}
 #okBtn.glow{outline:3px solid #f0b429;outline-offset:2px}
+button.bx{font-family:inherit;color:inherit;cursor:pointer}.fixrow{cursor:default}.bx.pop{animation:pop .3s}
+.fixtip{margin:0 0 6px;font-size:14px;color:#4c5a65}.fixbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#fixCount{font-weight:800;font-size:15.5px;background:#fff4e0;border:2px solid #f0cf86;border-radius:12px;padding:6px 12px}#fixCount.ok{background:#e8f7ec;border-color:#8fd0a2}
 .rulepick{margin-top:8px}.rq{margin:0 0 6px;font-weight:900;font-size:15.5px}
 .rulepick .pick{text-align:left;display:grid;grid-template-columns:auto 1fr;column-gap:6px;align-items:center;font-size:15px;line-height:1.2;min-height:58px}
 .rulepick .pick .rk{grid-row:span 2;width:22px;height:22px;border-radius:50%;background:#eef2f6;color:#5c6a75;font-size:12px;display:grid;place-items:center}
@@ -176,13 +180,14 @@ button.row:hover{background:#ffffff14}button.row:focus-visible{outline:3px solid
  <circle cx="62" cy="16" r="10" fill="#8fdcff" stroke="#fff" stroke-width="2.5"/><text x="62" y="21" font-family="Arial" font-weight="900" font-size="13" text-anchor="middle" fill="#0f2c46">↑</text>
  <path d="M62 28v4" stroke="#8fdcff" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 3"/></svg></div>
 </section>
-<ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Tap the row with the mistake</span></li><li><i>2</i><span>Pick the rule it breaks</span></li><li><i>3</i><span>No mistake? <b>✅ Room is right</b></span></li></ol>
+<ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Tap the row with the mistake</span></li><li><i>2</i><span>Pick the rule it breaks</span></li><li><i>3</i><span>Tap boxes to fix the room</span></li></ol>
 <div class="dd-help"><span id="tourSlot"></span><details class="dd-tips"><summary>More tips</summary><ul>
  <li>New here? Start with <b>Inspector School</b>, then <b>Inspection Levels</b>, then <b>Inspector Rush</b>.</li>
  <li>Check each row from the bottom up: Pauli (↑↓ per box), Hund (one ↑ in each box first), Aufbau (lower rows fill first).</li>
  <li>Count the electrons: the gray noble-gas core counts too. Cations lose electrons, anions gain them.</li>
  <li>Transition-metal cations: <b>4s leave first!</b> Bonus levels: Cr and Cu keep only one electron in 4s.</li>
- <li><b>💡 Hint</b> shows where to look, but the room scores less. Keys: 1–6 pick a rule, R = room is right, H = hint, N = next.</li></ul></details></div>
+ <li>No mistake? Tap <b>✅ Room is right</b>. Fixing: a tap changes a box empty → ↑ → ↑↓ → empty. Inspector Rush fixes rooms for you.</li>
+ <li><b>💡 Hint</b> shows where to look, and <b>💡 Show me</b> shows the fix, but the room scores less. Keys: 1–6 pick a rule, R = room is right, H = hint, S = show me, N = next.</li></ul></details></div>
 <nav class="modes dd-modes-wide" id="modes" aria-label="Choose a mode"></nav>
 <div class="main">
 <section class="card" id="practice">
@@ -415,6 +420,12 @@ function makeRoom(id,kind,R,rnd){rnd=rnd||Math.random;const x=sp(id),T=ionCfg(x.
   return room(fromC(c),[ns,nd],`<b>${nm(ns)} leave first!</b> ${x.sym} = ${cfgText(x.Z,0)}. A transition metal loses its ${nm(ns)} electrons before ${nm(nd)}, so ${x.html} = ${cfgText(x.Z,x.q)}.`)}
  if(kind==='exc'){if(!CLASS_EXC[x.Z]||x.q||!vis(ns)||!vis(nd))return null;return room(fromC(plainCfg(x.Z)),[ns,nd],excWhy(x.Z,SUB[ns]))}
  return null}
+/* fix-it step: a tap steps one box '' → ↑ → ↑↓ → ''. A ↓ single or a same-spin pair steps to the next right-looking state.
+   The room is fixed when the inspector finds nothing wrong (any right diagram counts, e.g. _ ↑ ↑ as well as ↑ ↑ _). */
+const BOX_NEXT={'':'u','u':'ud','ud':'','d':'u','uu':'ud','dd':'ud','du':''};
+function tapFix(B,k,i){B[k][i]=BOX_NEXT[B[k][i].join('')].split('').filter(Boolean)}
+const isFixed=(B,x)=>faults(B,x).length===0;
+const copyB=B=>{const C={};for(const k in B)C[k]=B[k].map(b=>b.slice());return C};
 /* a level's rooms: one right room (okAt), the rest with a mistake from kinds, least-used kind first */
 function planRooms(ids,kinds,okAt,rnd){rnd=rnd||Math.random;const used={};
  return ids.map((id,i)=>{const R=rowsFor([id]);if(i===okAt)return makeRoom(id,'ok',R,rnd);
@@ -425,7 +436,7 @@ function planRooms(ids,kinds,okAt,rnd){rnd=rnd||Math.random;const used={};
 /* sp: guests in order (n: n of them, in order); pool: random draw; kinds: the mistakes this level plants */
 const LEARN=[
  {id:'pauli',title:'Pauli: opposite spins',sp:['He','Be','C','O','Ne'],kinds:['pauli'],method:'econf.orbitalDiagram',topic:'Pauli exclusion',
-  intro:['Each guest’s room is an <b>orbital diagram</b>. Most rooms have one mistake. <b>Tap the row</b> (subshell) where it is, then pick the rule it breaks.','<b>Pauli:</b> a box holds at most 2 electrons, with <b>opposite spins</b> ↑↓. Two arrows the same way (↑↑) is a mistake.','No mistake? Tap <b>✅ Room is right</b>.']},
+  intro:['Each guest’s room is an <b>orbital diagram</b>. Most rooms have one mistake. <b>Tap the row</b> (subshell) where it is, pick the rule it breaks, then <b>fix it</b>: tap a box to change it (empty → ↑ → ↑↓ → empty).','<b>Pauli:</b> a box holds at most 2 electrons, with <b>opposite spins</b> ↑↓. Two arrows the same way (↑↑) is a mistake.','No mistake? Tap <b>✅ Room is right</b>.']},
  {id:'hund',title:'Hund: private rooms first',sp:['C','N','O','Si','P','S'],kinds:['hundPair','hundSpin'],method:'econf.orbitalDiagram',topic:'Hund’s rule',
   intro:['p has <b>3 boxes</b>, d has 5. <b>Hund’s rule:</b> one electron in each box first, all pointing the same way (↑ ↑ ↑). Then pair them.','Think roommates: everyone takes a private room before anyone doubles up.']},
  {id:'aufbau',title:'Aufbau: bottom up',sp:['Be','B','N','Mg','Al','S'],kinds:['aufbauJump','aufbauLow'],method:'econf.config',topic:'Aufbau order',
@@ -481,7 +492,7 @@ const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in orde
  ['#goal','The guest checking in, and how many electrons it has.'],
  ['#boardwrap','The guest’s room: an orbital diagram, lowest energy at the bottom. Most rooms have one mistake. Tap the row (subshell) where it is.'],
  ['#actRow','No mistake? Tap ✅ Room is right. 💡 Hint shows where to look, but the room scores less.'],
- ['#msg','Then pick the rule it breaks. Every answer says why, and the room gets fixed. Tap 📘 to see how we do it in class.'],
+ ['#msg','Then pick the rule it breaks and fix the room: tap a box to change it (empty → ↑ → ↑↓). Every answer says why. Tap 📘 to see how we do it in class.'],
  ['#hud','Your score, combo and lives (time in Inspector Rush).'],
  ['#refPanel','Reference: the filling order, the rules and Dr. Dan’s method cards.'],['#journey','Your XP, level and badges.']];
 const LIVES=5;
@@ -514,14 +525,16 @@ const JK=GAME_KEY+'-journey',jBlank=()=>({xp:0,rooms:0,correct:0,best:0,hund:0,f
 const ART=(n,cls)=>`<img src="assets/${n}.webp" class="${cls||''}" alt="" onerror="this.remove()">`;
 /* cutscene the first time a player reaches each part (J.seen, marked on Start); key = lesson or level id */
 const SCENE={pauli:'ground',ground:'ground',hund:'pparty',pparty:'pparty',aufbau:'core',third:'core',s3d:'d',dclimb:'d',cation:'checkout',cations:'checkout',fours:'checkout',anion:'checkin',anions:'checkin',exc:'bonus',bonus:'bonus',bonus5:'bonus'};
-let J=jBlank();try{J=Object.assign(jBlank(),JSON.parse(localStorage.getItem(JK)||'{}'))}catch(e){}
+/* v2 keeps its own journey (JK2). v1 (the falling-electron game) used the same lesson and level ids, so its stars, ✓ and badges
+   would show on levels never played here: only XP and the cutscenes already seen come over. */
+const JK2=JK+'2';let J=jBlank();try{const v2=localStorage.getItem(JK2);if(v2)J=Object.assign(jBlank(),JSON.parse(v2));else{const o=JSON.parse(localStorage.getItem(JK)||'{}');J.xp=o.xp||0;J.seen=o.seen||{}}}catch(e){}
 const BADGES=[['first','🛎️ First Inspection','Inspect your first room',j=>j.rooms>=1],['ten','🔟 Ten Rooms','10 rooms with no mistakes',j=>j.correct>=10],['fifty','🏅 Fifty Rooms','50 rooms with no mistakes',j=>j.correct>=50],
  ['clean','✨ Clean Streak','5 rooms in a row, no mistakes',j=>j.best>=5],['hund','🏠 Private Rooms','Catch 10 Hund’s rule mistakes',j=>j.hund>=10],
  ['fours','➖ 4s Leave First','Catch 5 ions that lost the wrong electrons',j=>j.fours>=5],['anion','➕ Electron Magnet','10 anion rooms right',j=>j.anions>=10],
  ['core','🗝️ Master Key','Catch 10 Aufbau mistakes',j=>j.aufbau>=10],['school','🎓 Graduate','Finish Inspector School',j=>LEARN.every(l=>j.learn[l.id])],
  ['stars','⭐ Three Stars','3 stars on a level',j=>Object.values(j.stack).some(s=>s>=3)],['exc','🌗 Half-Full, Full','Clear a bonus level',j=>STACK.some(l=>l.bonus&&j.stack[l.id])],
  ['all','🏨 Top Floor','Clear every level in your course',j=>levelsFor('stack',S.course).every(l=>j.stack[l.id])],['rush','⏱️ Rush Hour','1500 in Inspector Rush',j=>j.rush>=1500]];
-function saveJ(){try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}}
+function saveJ(){try{localStorage.setItem(JK2,JSON.stringify(J))}catch(e){}}
 function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100;$('jChip').textContent=`Level ${l} • ${J.xp} XP`;$('lvl').textContent='Level '+l;$('xpFill').style.width=i+'%';$('xpTxt').textContent=i+' / 100 XP';
  $('badges').innerHTML=BADGES.map(([id,t,d])=>`<div class="bdg ${J.badges[id]?'got':''}"><img src="assets/ach-${id}.webp" alt="" onerror="this.parentNode.classList.add('noimg');this.remove()"><b><i class="be">${t.split(' ')[0]} </i>${t.split(' ').slice(1).join(' ')}</b><span>${d}</span></div>`).join('')}
 function badgeCheck(){BADGES.forEach(([id,t,,ok])=>{if(!J.badges[id]&&ok(J)){J.badges[id]=1;toast('Badge earned: '+t)}});saveJ();renderJ()}
@@ -532,15 +545,18 @@ const topicOf=r=>({pauli:'Pauli exclusion',hund:'Hund’s rule',aufbau:r.x.Z>18&
 
 /* ---------- board: one guest's room ---------- */
 const rowEl=k=>$('ladder').querySelector(`.row[data-k="${k}"]`);
-function buildLadder(R){S.rows=R;let h='';
- for(let i=R.max;i>=R.min;i--){const s=SUBS[i];h+=`<button type="button" class="row" data-k="${s.k}"><span class="lab">${s.nm}</span><span class="boxes">${Array.from({length:s.boxes},(_,j)=>`<span class="bx" data-i="${j}"><span class="a"></span><span class="a"></span></span>`).join('')}</span></button>`}
+/* find step: each row is one button. fix step (fix=true): each box is a button */
+function buildLadder(R,fix){S.rows=R;S.fixUI=!!fix;let h='';const rt=fix?'div':'button',bt=fix?'button':'span',ty=t=>t==='button'?' type="button"':'';
+ for(let i=R.max;i>=R.min;i--){const s=SUBS[i];h+=`<${rt}${ty(rt)} class="row${fix?' fixrow':''}" data-k="${s.k}"><span class="lab">${s.nm}</span><span class="boxes">${Array.from({length:s.boxes},(_,j)=>`<${bt}${ty(bt)} class="bx" data-i="${j}"><span class="a"></span><span class="a"></span></${bt}>`).join('')}</span></${rt}>`}
  if(R.min>0)h+=`<div class="corebar" id="coreBar"></div>`;
  $('ladder').innerHTML=h;$('board').classList.toggle('tall',R.max-R.min>=8);
- $('ladder').querySelectorAll('.row').forEach(b=>b.addEventListener('click',()=>tapRow(b.dataset.k)))}
+ if(fix)$('ladder').querySelectorAll('.bx').forEach(b=>b.addEventListener('click',()=>tapBox(b.closest('.row').dataset.k,+b.dataset.i)));
+ else $('ladder').querySelectorAll('.row').forEach(b=>b.addEventListener('click',()=>tapRow(b.dataset.k)))}
 const arrowWord=v=>v==='u'?'up':'down';
 function draw(){if(!S.B)return;
  $('ladder').querySelectorAll('.row').forEach(r=>{const k=r.dataset.k,bx=S.B[k];
-  r.querySelectorAll('.bx').forEach((b,i)=>{const box=bx[i];for(let j=0;j<2;j++){const a=b.children[j],v=box[j];a.className='a'+(v?' on '+v:'');a.textContent=v==='d'?'↓':'↑'}});
+  r.querySelectorAll('.bx').forEach((b,i)=>{const box=bx[i];for(let j=0;j<2;j++){const a=b.children[j],v=box[j];a.className='a'+(v?' on '+v:'');a.textContent=v==='d'?'↓':'↑'}
+   if(S.fixUI)b.setAttribute('aria-label',`${SUB[k].nm} box ${i+1}: ${box.length?box.map(arrowWord).join(' and '):'empty'}. Tap to change.`)});
   r.setAttribute('aria-label',`${SUB[k].nm}: `+bx.map((b,i)=>`box ${i+1} ${b.length?b.map(arrowWord).join(' and '):'empty'}`).join(', '))});
  const cb=$('coreBar');if(cb){const hid=SUBS.slice(0,S.rows.min).map(s=>s.k);cb.innerHTML=S.coreN?`<b>[${NSYM[S.coreN]}]</b> core below (always right): ${hid.map(k=>SUB[k].nm+SUP(SUB[k].cap)).join(' ')}`:''}}
 function clearMarks(){$('ladder').querySelectorAll('.row').forEach(r=>r.classList.remove('glow','sus'));$('okBtn').classList.remove('glow')}
@@ -562,7 +578,7 @@ function showMethod(id){ovShow(`${mCard(id,{open:true})}<button type="button" cl
 function ovClosed(){return $('ov').classList.contains('hidden')}
 const can=()=>S.playing&&!S.lock&&ovClosed()&&performance.now()>=S.armAt;   /* armAt: a double tap on Start must not land on a row after the page scrolls */
 function setAct(){const p=S.phase;$('okBtn').classList.toggle('hidden',p!=='find');$('hintBtn').classList.toggle('hidden',p!=='find');$('nextBtn').classList.toggle('hidden',p!=='done');
- $('rulePick').classList.toggle('hidden',p!=='rule');$('actRow').classList.toggle('one',p==='done');$('actRow').classList.toggle('hidden',p==='rule'||!S.playing&&p!=='find')}
+ $('rulePick').classList.toggle('hidden',p!=='rule'&&p!=='fix');$('actRow').classList.toggle('one',p==='done');$('actRow').classList.toggle('hidden',p==='rule'||p==='fix'||!S.playing&&p!=='find')}
 function startRoom(r){S.room=r;S.x=r.x;S.B=r.B;S.phase='find';S.missR=0;S.slip='';S.hinted=false;S.t0=Date.now();S.lock=false;S.coreN=autoCore(r.x.Z);
  buildLadder(rowsFor([r.id]));draw();goal();$('rulePick').innerHTML='';setAct();
  msg(`🛎️ <b>${r.x.html}</b> checked in with <b>${r.x.e}</b> electron${r.x.e===1?'':'s'}. Tap the row with the mistake, or tap <b>✅ Room is right</b>.`)}
@@ -591,12 +607,31 @@ function whyNot(c,r){const x=r.x,n=x.Z>36?5:4;
 function pickRule(b){if(!can()||S.phase!=='rule'||b.disabled)return;ac();const r=S.room,c=b.dataset.r;
  if(c!==r.rule){b.classList.add('wrong');b.disabled=true;return oops(b,'🔎 '+whyNot(c,r)+' Try another rule.','rule:'+c)}
  b.classList.add('right');$('rulePick').querySelectorAll('.pick').forEach(p=>p.disabled=true);
- const clean=!S.missR&&!S.hinted;let pts=0;if(clean){S.combo++;pts=50+10*Math.min(S.combo-1,10)}S.score+=pts;sfx('fix');
+ let pts=0;if(!S.missR&&!S.hinted){S.combo++;pts=50+10*Math.min(S.combo-1,10)}S.score+=pts;sfx('ding');hud();
  if(r.rule==='hund')J.hund++;if(r.rule==='aufbau')J.aufbau++;if(r.rule==='ion')J.fours++;
- S.B=r.fix;draw();clearMarks();
- const ch=new Set(SUBS.map(s=>s.k).filter(k=>JSON.stringify(r.B[k])!==JSON.stringify(r.fix[k])));
- $('ladder').querySelectorAll('.row').forEach(e=>{if(ch.has(e.dataset.k)){e.classList.remove('fixed');void e.offsetWidth;e.classList.add('fixed')}});
- msg(`✅ <b>Right!</b>${pts?` <b>+${pts}</b>`:''} ${r.why}${mLink(RULE_METHOD[r.rule])}<br><small>Fixed: ${r.x.html} = ${cfgText(r.x.Z,r.x.q)}</small>`,'good');roomDone(clean)}
+ if(S.mode==='rush')return finishFix(true,pts);   /* Rush stays fast: the room fixes itself */
+ startFix(pts)}
+/* ---------- fix it: the student repairs the room box by box ---------- */
+const markRows=cls=>{const r=S.room;(r.rows==='any'?[]:r.rows).forEach(k=>{const e=rowEl(k);if(e)e.classList.add(cls)})};
+function startFix(pts){const r=S.room;S.phase='fix';S.showed=false;S.fixTaps=0;S.B=copyB(r.B);buildLadder(rowsFor([r.id]),true);draw();markRows('sus');
+ $('rulePick').innerHTML=`<p class="rq">🔧 Now fix the room.</p><p class="fixtip">Tap a box to change it: empty → ↑ → ↑↓ → empty.</p><div class="fixbar"><span id="fixCount" role="status"></span><button type="button" class="dd-btn-quiet" id="showBtn">💡 Show me</button></div>`;
+ $('showBtn').onclick=showMe;setAct();fixCount();
+ msg(`✅ <b>Right rule!</b>${pts?` <b>+${pts}</b>`:''} ${r.why}${mLink(RULE_METHOD[r.rule])}<br><b>Now fix it:</b> tap the boxes until the room follows every rule.`,'good');
+ if(window.ddView&&phone())try{ddView.reveal($('board'),{block:'nearest',margin:84})}catch(e){}
+ setTimeout(()=>{const b=$('ladder').querySelector('.row.sus .bx')||$('ladder').querySelector('.bx');if(b&&S.phase==='fix')b.focus({preventScroll:true})},60)}
+function fixCount(){const x=S.x,t=total(S.B),e=$('fixCount');if(!e)return;e.className=t===x.e?'ok':'';e.innerHTML=`Electrons: <b>${t}</b> of ${x.e}${t===x.e?' (right number)':t<x.e?` (add ${x.e-t})`:` (remove ${t-x.e})`}`}
+function tapBox(k,i){if(!can()||S.phase!=='fix')return;ac();tapFix(S.B,k,i);S.fixTaps++;sfx('tap');draw();fixCount();
+ const b=$('ladder').querySelector(`.row[data-k="${k}"] .bx[data-i="${i}"]`);if(b&&!RM){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
+ sr(`${SUB[k].nm} box ${i+1}: ${S.B[k][i].length?S.B[k][i].map(arrowWord).join(' and '):'empty'}. ${total(S.B)} of ${S.x.e} electrons.`);
+ if(isFixed(S.B,S.x)){S.lock=true;setTimeout(()=>finishFix(false),RM?100:350)}}
+function showMe(){if(!can()||S.phase!=='fix')return;S.showed=true;S.lock=true;S.B=copyB(S.room.fix);draw();fixCount();setTimeout(()=>finishFix(false),RM?100:500)}
+function finishFix(auto,pts){const r=S.room,x=r.x;S.lock=false;if(auto)S.B=copyB(r.fix);
+ const fp=!auto&&!S.showed?25+5*Math.min(S.combo,10):0;S.score+=fp;sfx('fix');
+ if(!S.fixUI||auto){buildLadder(rowsFor([r.id]),true);draw()}clearMarks();
+ $('ladder').querySelectorAll('.row').forEach(e=>{const k=e.dataset.k;if(JSON.stringify(r.B[k])!==JSON.stringify(S.B[k])){e.classList.remove('fixed');void e.offsetWidth;e.classList.add('fixed')}});
+ const clean=!S.missR&&!S.hinted&&!S.showed,gain=auto?pts:fp;
+ msg(`✅ <b>${auto?'Right!':S.showed?'Here’s the fixed room.':'Room fixed!'}</b>${gain?` <b>+${gain}</b>`:''} ${RULES[r.rule][0]} ${auto?r.why:RULES[r.rule][1]+'.'}${mLink(RULE_METHOD[r.rule])}<br><small>Fixed: ${x.html} = ${cfgText(x.Z,x.q)}${!auto&&!S.showed?` · ${S.fixTaps} tap${S.fixTaps===1?'':'s'}`:''}</small>`,'good');
+ roomDone(clean)}
 function oops(el,text,slip){S.combo=0;S.miss++;S.missR++;if(!S.slip)S.slip=slip;sfx('bad');shake(el);
  const r=S.room;msg(text+(r.rule&&S.phase==='rule'?mLink(RULE_METHOD[r.rule]):''),'bad');
  if(S.mode==='learn'&&S.phase==='find')showWhere();
@@ -640,8 +675,8 @@ function startLevel(idx){S.gen++;S.introOpen=false;S.playing=false;S.pauseAt=0;o
  msg(S.mode==='rush'?'Inspect as many rooms as you can in 90 seconds.':'Tap <b>Start</b> when you’re ready.');intro()}
 function intro(){S.introOpen=true;const d=S.def;let h;
  if(S.mode==='learn')h=`<p class="ovk">Lesson ${S.lv+1} of ${curLevels().length}${d.bonus?' · Bonus':''}</p><h3 id="ovT">${d.title}</h3><ul>${d.intro.map(p=>`<li>${p}</li>`).join('')}</ul>${mCard(d.method)}<p class="tip" style="text-align:center">Guests: ${S.queue.map(r=>r.x.html).join(', ')}. No timer.</p>`;
- else if(S.mode==='stack')h=`<p class="ovk">Level ${S.lv+1} of ${curLevels().length}${d.bonus?' · Bonus':''}</p><h3 id="ovT">${d.title}</h3><p style="text-align:center;font-weight:800">Inspect ${S.queue.length} rooms: ${S.queue.map(r=>r.x.html).join(', ')}</p><p>Most rooms have one mistake; at least one has none. ❤️ ${LIVES} lives: a wrong tap or a wrong rule costs one.</p>`;
- else h=`<p class="ovk">Test yourself</p><h3 id="ovT">Inspector Rush</h3><p>⏱️ ${RUSH_SEC} seconds. Atoms and ions in a random mix, every kind of mistake, and some rooms with none.</p><p>Mistakes reset your combo. Best so far: <b>${J.rush}</b>.</p>`;
+ else if(S.mode==='stack')h=`<p class="ovk">Level ${S.lv+1} of ${curLevels().length}${d.bonus?' · Bonus':''}</p><h3 id="ovT">${d.title}</h3><p style="text-align:center;font-weight:800">Inspect ${S.queue.length} rooms: ${S.queue.map(r=>r.x.html).join(', ')}</p><p>Most rooms have one mistake; at least one has none. Find it, name the rule, fix the room. ❤️ ${LIVES} lives: a wrong row or a wrong rule costs one (fixing is free).</p>`;
+ else h=`<p class="ovk">Test yourself</p><h3 id="ovT">Inspector Rush</h3><p>⏱️ ${RUSH_SEC} seconds. Atoms and ions in a random mix, every kind of mistake, and some rooms with none. Find it and name the rule; Rush fixes the room for you.</p><p>Mistakes reset your combo. Best so far: <b>${J.rush}</b>.</p>`;
  let sc=!J.seen.lobby?'lobby':S.mode!=='rush'&&SCENE[d.id];if(sc&&J.seen[sc])sc='';S.scene=sc;
  h=(sc?ART('scene-'+sc,'scene'):S.mode==='learn'?ART(['hund','count','anion'].includes(d.id)?'por-dawn':'por-upton','por'):'')+h;
  ovShow(h+`<button type="button" class="dd-btn dd-wide" id="goBtn">Start →</button>`);$('goBtn').onclick=begin}
@@ -694,11 +729,11 @@ $('sndBtn').setAttribute('aria-pressed',SND);$('sndBtn').textContent=SND?'🔊 S
 $('sndBtn').onclick=()=>{SND=!SND;ui.snd=SND;saveUI();$('sndBtn').setAttribute('aria-pressed',SND);$('sndBtn').textContent=SND?'🔊 Sound':'🔇 Sound'};
 {let armed=0;$('resetBtn').onclick=()=>{if(!armed){$('resetBtn').textContent='Tap again to confirm';armed=setTimeout(()=>{armed=0;$('resetBtn').textContent='Reset progress'},4000);return}clearTimeout(armed);armed=0;J=jBlank();saveJ();$('resetBtn').textContent='Reset progress';renderJ();renderLv();buildModes()}}
 if(!matchMedia('(max-width:1000px)').matches){$('journey').open=true;$('refPanel').open=true}
-/* keyboard: rows are buttons (Tab, Enter). 1–6 pick a rule, R = room is right, H = hint, N = next room */
+/* keyboard: rows (find) and boxes (fix) are buttons (Tab, Enter). 1–6 pick a rule, R = room is right, H = hint, S = show me the fix, N = next room */
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(t)||e.target.isContentEditable)return;
  if(!ovClosed())return;const k=e.key.toLowerCase();
  if(S.phase==='rule'&&/^[1-6]$/.test(k)){const b=$('rulePick').querySelectorAll('.pick')[+k-1];if(b){e.preventDefault();pickRule(b)}}
- else if(S.phase==='find'&&k==='r')roomRight();else if(S.phase==='find'&&k==='h')hint();else if(S.phase==='done'&&k==='n')nextRoom()});
+ else if(S.phase==='find'&&k==='r')roomRight();else if(S.phase==='find'&&k==='h')hint();else if(S.phase==='fix'&&k==='s')showMe();else if(S.phase==='done'&&k==='n')nextRoom()});
 /* Self-audit: run audit() in the browser console. Plans every level 30 times and checks each room with the inspector's own rules. */
 function audit(){const bad=[];for(const c of COURSES)for(const m of['learn','stack'])for(const l of levelsFor(m,c))for(let t=0;t<30;t++){const list=l.sp||l.pool;
   for(const r of planRooms(list,l.kinds,0)){const f=faults(r.B,r.x);if(f.join()!==(r.rule||''))bad.push(`${l.id} ${r.id} ${r.kind}: ${f}`);if(faults(r.fix,r.x).length)bad.push(`${l.id} ${r.id}: fix breaks a rule`)}}

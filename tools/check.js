@@ -15,7 +15,7 @@ const fs = require('fs'), path = require('path');
 const file = process.argv[2] || path.join(__dirname, '..', 'index.html');
 const src = fs.readFileSync(file, 'utf8');
 const core = src.split('/*CORE-START*/')[1].split('/*CORE-END*/')[0];
-const K = new Function(core + '\nreturn {ORD,EXC,neutralCfg,ionCfg,cfgText,SUBS,SUB,sp,autoCore,shortC,fullC,plain,emptyBoard,counts,fillCounts,unpaired,total,nextAdd,removeFrom,place,takeOut,judgeAdd,judgeRemove,hintAdd,hintRemove,setup,rowsFor,configQ,coreQ,LEARN,STACK,RUSH_POOL,levelsFor,CLASS_EXC,NOT_PLAYED,coreRows,cnt,makeRoom,planRooms,faults,KIND_RULE,ALLK,RULES,ionCfg};')();
+const K = new Function(core + '\nreturn {ORD,EXC,neutralCfg,ionCfg,cfgText,SUBS,SUB,sp,autoCore,shortC,fullC,plain,emptyBoard,counts,fillCounts,unpaired,total,nextAdd,removeFrom,place,takeOut,judgeAdd,judgeRemove,hintAdd,hintRemove,setup,rowsFor,configQ,coreQ,LEARN,STACK,RUSH_POOL,levelsFor,CLASS_EXC,NOT_PLAYED,coreRows,cnt,makeRoom,planRooms,faults,KIND_RULE,ALLK,RULES,ionCfg,tapFix,isFixed,copyB,BOX_NEXT};')();
 let fails = 0, n = 0; const bad = m => { fails++; if (fails < 60) console.log('  ✗ ' + m); };
 const ok = (c, m) => { n++; if (!c) bad(m); };
 
@@ -251,6 +251,32 @@ q = rm('O2-', 'count'); ok(K.total(q.B) === 8 && q.rows === 'any', 'O2- drawn as
 q = rm('Na+', 'ion4s'); ok(q === null, 'Na+ has no 4s rule');
 q = rm('H', 'count'); ok(q === null, 'H has no count room (it would be empty)');
 q = rm('Cu+', 'ion4s'); ok(K.plain(K.fullC(K.counts(q.B))) === '1s2 2s2 2p6 3s2 3p6 4s1 3d9', 'Cu+ ion room');
+
+console.log('10. Fix it: every room can be fixed by taps');
+/* a tap cycle reaches every right box state from every state, in at most 3 taps */
+for (const st of Object.keys(K.BOX_NEXT)) for (const goal of ['', 'u', 'ud']) { let v = st, t = 0; while (v !== goal && t < 4) { v = K.BOX_NEXT[v]; t++; } ok(v === goal && t <= 3, `box ${st || 'empty'} → ${goal || 'empty'}: ${t} taps`); }
+let fixedRooms = 0, tapsAll = 0;
+for (const id of ALL) {
+  const x = K.sp(id), R = K.rowsFor([id]);
+  for (const kind of K.ALLK) for (let t = 0; t < 6; t++) {
+    const r = K.makeRoom(id, kind, R); if (!r) break;
+    const B = K.copyB(r.B); ok(!K.isFixed(B, x), `${id} ${kind}: counts as fixed before any tap`);
+    let taps = 0;
+    for (const s of K.SUBS) B[s.k].forEach((b, i) => { let g = 0; while (b.join('') !== r.fix[s.k][i].join('') && g++ < 4) { K.tapFix(B, s.k, i); b = B[s.k][i]; taps++; } });
+    ok(K.isFixed(B, x), `${id} ${kind}: tapping to the fix does not count as fixed`);
+    ok(JSON.stringify(r.B) !== JSON.stringify(B), `${id} ${kind}: the room board was changed by the fix copy`);
+    /* every changed box is on screen (never the hidden core) */
+    K.SUBS.forEach(s => { if (JSON.stringify(r.B[s.k]) !== JSON.stringify(r.fix[s.k])) ok(s.i >= R.min && s.i <= R.max, `${id} ${kind}: fix needs hidden ${s.nm}`); });
+    fixedRooms++; tapsAll += taps;
+  }
+}
+console.log(`   ${fixedRooms} rooms fixed by taps (${(tapsAll / fixedRooms).toFixed(1)} taps each on average)`);
+/* other right diagrams count as fixed too: N 2p as _ ↑ ↑ ↑ is the same as ↑ ↑ ↑ ; C 2p as _ ↑ ↑ */
+{ const x = K.sp('C'), B = K.emptyBoard(); K.fillCounts(B, K.ionCfg(6, 0)); B['2,1'] = [[], ['u'], ['u']]; ok(K.isFixed(B, x), 'C 2p _ ↑ ↑ counts as fixed');
+  B['2,1'] = [['u'], ['d'], []]; ok(!K.isFixed(B, x), 'C 2p ↑ ↓ _ is not fixed'); }
+/* progress from v1 (same level ids) must not show on v2 levels: a separate saved journey */
+{ const html = src; ok(/const JK2=JK\+'2'/.test(html) && /localStorage\.setItem\(JK2,/.test(html) && !/localStorage\.setItem\(JK,/.test(html), 'v2 saves its journey under its own key');
+  ok(/J\.xp=o\.xp\|\|0;J\.seen=o\.seen\|\|\{\}/.test(html), 'only XP and seen cutscenes come over from v1'); }
 
 console.log(fails ? `\n${fails} problem(s) in ${n} checks` : `\nAll ${n} checks pass.`);
 process.exit(fails ? 1 : 0);

@@ -2,7 +2,7 @@
 
 Puzzle game for CHEM 3A (Ch 3) and CHEM 1A (OpenStax 6.4). Live at https://itsdrdan.github.io/electronstacker/ (the repo keeps its first name; v1 was the falling-electron game "Electron Stacker!").
 
-Current version: 2.0
+Current version: 2.1 (find it → name the rule → fix it: tap boxes to repair the room; v2 progress saved apart from v1)
 
 Every guest at the Orbital Hotel gets a room: an orbital diagram with at most one planted mistake. Tap the row (subshell) with the mistake, or tap ✅ Room is right, then pick the rule it breaks: Aufbau (incl. 4s before 3d), Pauli, Hund, the electron count, 4s leave first (cations) or the exception (Cr, Cu; Mo, Ag in 1A). The room then gets fixed with the reason and the right configuration. Inspector School (9 lessons) → Inspection Levels (13 in 3A, 15 in 1A) → Inspector Rush (90 s).
 
