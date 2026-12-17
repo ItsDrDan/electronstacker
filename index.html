@@ -9,11 +9,11 @@
  (Cr, Cu; Mo, Ag in 1A). Then the student fixes the room box by box (tapFix: '' → ↑ → ↑↓ → ''; done when faults() is empty);
  Inspector Rush fixes it for them. faults() is an independent check that every
  room breaks exactly its one rule (tools/check.js and audit()).
- Modes: 🎓 Inspector School (9 lessons) → 🛎️ Inspection Levels (13 in 3A, 15 in 1A) → ⏱️ Inspector Rush (90 s).
+ Modes: 🎓 Inspector School (9 lessons) → 🛎️ Inspection Levels (12 in 3A, 14 in 1A) → ⏱️ Inspector Rush (90 s) · 📅 Daily Inspection.
  Shared pieces: chemparse, tour.v2, track, present, icons, embed, party, methods.v1 (class method cards econf.*).
  Configuration engine: copied from periodictrends/index.html (ORD, EXC, neutralCfg, ionCfg, cfgText);
  tools/check.js keeps it in step and checks every configuration against a hand-checked list.
- Deep links: ?course=1A|3A&mode=learn|stack|rush&level=N   (?mute=1 silences sound via embed.js)
+ Deep links: ?course=1A|3A&mode=learn|stack|rush|daily&level=N   (?mute=1 silences sound via embed.js)
 ============================================================================ -->
 <title>Hotel Inspector! • ItsDrDan • CHEM 3A • 1A</title>
 <meta property="og:title" content="Hotel Inspector! Electron Configurations">
@@ -59,13 +59,13 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .mode .ic{grid-row:span 2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--ma);color:#fff;font-size:22px}
 .mode b{font-size:17px;line-height:1.2}.mode small{font-size:12px;color:#4c5a65;font-weight:600}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"card ref" "card jour" "card vid";gap:14px;align-items:start;margin-top:10px}
-#practice{grid-area:card;position:relative;overflow:hidden}#refPanel{grid-area:ref}#journey{grid-area:jour}#videoPanel{grid-area:vid}
+#practice{grid-area:card;position:relative;min-width:0;overflow:hidden;overflow:clip}#refPanel{grid-area:ref}#journey{grid-area:jour}#videoPanel{grid-area:vid}
 #practice:before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#e0675a,#f7c968,#43b6a8,#2f8fd0,#ad8cce)}
 .toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .toprow h2{margin:0;font-size:27px;font-weight:900;flex:1 1 auto}
 .stat{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:76px;padding:5px 10px;border-radius:14px;line-height:1.05}
 .stat b{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}.stat small{font-size:11.5px;font-weight:800;color:#4c5a65}
-.s1{background:#e5f6ea}.s2{background:#fff1d1}.s3{background:#fde8ec}.pop b{animation:pop .45s}@keyframes pop{40%{transform:scale(1.35)}}
+.s3.hot{background:#e0675a;color:#fff}.s3.hot small{color:#fff}.s3.hot b{animation:pop .9s infinite}.s1{background:#e5f6ea}.s2{background:#fff1d1}.s3{background:#fde8ec}.pop b{animation:pop .45s}@keyframes pop{40%{transform:scale(1.35)}}
 .tip{font-size:13px;color:var(--muted);margin:4px 2px}
 .linkbtn{border:0;background:none;padding:0;color:#2f7fbf;font-weight:800;cursor:pointer;text-decoration:underline;font-size:inherit}
 .side{padding:0}.side>summary{cursor:pointer;list-style:none;padding:12px 16px;font-weight:900;font-size:17px;min-height:48px;display:flex;align-items:center;gap:8px;border-radius:22px}
@@ -76,11 +76,11 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .xprow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-weight:800;font-size:14px}
 .track{height:12px;background:#ece5d6;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#8fd8c8,#f7c968);transition:width .3s}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
-.bdg{border:2px dashed #d5dce2;border-radius:12px;padding:7px 9px;font-size:12.5px;opacity:.55;background:#fff}.bdg.got{opacity:1;border:2px solid #f0cf86;background:#fff8e6}.bdg b{display:block;font-size:13.5px}
+.bdg{border:2px dashed #d5dce2;border-radius:12px;padding:7px 9px;font-size:12.5px;background:#fff;color:#4c5a65}.bdg:not(.got) img{opacity:.5}.bdg.got{opacity:1;border:2px solid #f0cf86;background:#fff8e6}.bdg b{display:block;font-size:13.5px}
 .vidcard{background:linear-gradient(120deg,#fff7ef,#fdf0f4);border:1px solid #f1d9cf;border-radius:14px;padding:9px 12px;margin-bottom:10px}
-.vidcard small{display:block;font-size:11.5px;font-weight:900;text-transform:uppercase;color:#c0645a}
+.vidcard small{display:block;font-size:11.5px;font-weight:900;text-transform:uppercase;color:#a8483e}
 .vwrap{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222}.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#fff8e6;border:3px solid #f0cf86;border-radius:16px;padding:12px 18px;font-weight:800;pointer-events:none;transition:.3s;z-index:50}.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:#fff8e6;border:3px solid #f0cf86;border-radius:16px;padding:12px 18px;font-weight:800;pointer-events:none;transition:.3s;z-index:50}.toast.on{opacity:1;transform:translate(-50%,0)}
 .confetti{position:fixed;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 3s linear forwards;z-index:40;pointer-events:none}@keyframes fall{to{transform:translateY(calc(var(--ddVh,1vh)*105)) rotate(720deg)}}
 /* ---------- game ---------- */
 .lvrow{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 6px;margin:6px 0 0;scrollbar-width:thin;min-height:56px}
@@ -89,7 +89,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .lv.on{background:#263840;color:#fff;border-color:#263840}.lv.on small{color:#f7c968}.lv.bonus{border-style:dashed;border-color:#c9a2e8}
 .hud{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin:8px 0 8px}
 .ptbtn{background:#eef0ff;border:2px solid #c9cdf7;font-family:inherit;color:inherit;cursor:pointer}.ptbtn[aria-expanded=true]{background:#4a55d4;border-color:#4a55d4}.ptbtn[aria-expanded=true] small{color:#fff}
-.ptpanel{background:#fff;border:2px solid #d9def7;border-radius:16px;padding:10px 12px;margin:0 0 10px}.ptpanel[hidden]{display:none}
+.ptpanel{position:relative;overflow-x:auto;background:#fff;border:2px solid #d9def7;border-radius:16px;padding:10px 12px;margin:0 0 10px}.ptpanel[hidden]{display:none}
 .pthead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:16px}
 .pt{display:grid;grid-template-columns:14px repeat(18,minmax(0,1fr));gap:2px;max-width:760px;margin:0 auto}
 .pt .pe{border:0;border-radius:4px;padding:0;min-height:30px;font:inherit;font-weight:800;font-size:clamp(9.5px,2.6vw,15px);line-height:1.05;cursor:pointer;color:#1d2a35;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -98,12 +98,18 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .pe.ng,.k.ng{outline:2px dashed #6b5fb5;outline-offset:-2px}.pe.me{box-shadow:0 0 0 3px #f0b429;position:relative;z-index:1}.pe.pick{box-shadow:0 0 0 3px #4a55d4;position:relative;z-index:2}
 .pt .pl{font-size:10px;font-weight:800;color:#6b7783;display:flex;align-items:center;justify-content:center}
 .ptinfo{margin:8px 0 4px;font-size:14.5px;min-height:2.6em}.ptkey{display:flex;flex-wrap:wrap;gap:6px;margin:0;font-size:12px}.ptkey .k{padding:2px 8px;border-radius:8px}
-@media(max-width:420px){.pt .pe .z{display:none}.pt .pe{min-height:26px}.pt{gap:1.5px;grid-template-columns:10px repeat(18,minmax(0,1fr))}.pt .pl{font-size:9px}}
+@media(max-width:420px){.pt .pe .z{display:none}.pt .pe{min-height:30px;font-size:12px}.pt{gap:2px;grid-template-columns:12px repeat(18,minmax(0,1fr));min-width:470px}.pt .pl{font-size:9px}}
+.ptswipe{display:none;margin:0 0 6px}@media(max-width:420px){.ptswipe{display:block}}.pt .pe{position:relative}.pe.got:after{content:'✓';position:absolute;right:1px;bottom:0;font-size:9px;font-weight:900;color:#2f7a45}
 .goal{flex:1 1 230px;display:flex;align-items:center;gap:8px;background:#f2f8ff;border:2px solid #cfe2f3;border-radius:14px;padding:6px 12px;font-weight:800;font-size:15px;min-height:52px;line-height:1.25}
 .goal .gp{margin-left:auto;background:#fff;border-radius:999px;padding:2px 10px;border:1px solid #cfe2f3;white-space:nowrap}
 .goal .big{font-size:22px;font-weight:900}
 .play{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
-@media(min-width:1100px){.play{grid-template-columns:minmax(0,1fr) 250px}}
+/* wide screens: the shared .dd-split puts the room on the left and the message, rule picks and buttons beside it; the log goes under */
+@media(min-width:1100px){.boardcol.dd-split{max-width:none}.boardcol>.msg{margin-top:0}.sidecol .log{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
+/* phone on its side: same idea, so the board and the answer buttons fit on one short screen */
+@media(orientation:landscape) and (max-height:520px) and (min-width:560px) and (max-width:1099px){.play>.boardcol{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px;align-items:start}.boardcol>*{grid-column:2}.boardcol>.boardwrap{grid-column:1;grid-row:1/span 8;position:sticky;top:8px}.boardcol>.msg{margin-top:0}}
+/* big displays and projectors: scale the whole game up instead of leaving empty sides */
+@media(min-width:1700px){.app{zoom:1.2}}@media(min-width:2200px){.app{zoom:1.5}}@media(min-width:3000px){.app{zoom:2}}
 .boardcol{min-width:0;max-width:520px;width:100%;margin:0 auto}
 .boardwrap{position:relative}
 #board{position:relative;min-height:150px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;background:linear-gradient(180deg,#1d2742d9,#26365ae6),url(assets/bg-hotel.webp) center/cover,radial-gradient(circle at 70% 0,#33507e,transparent 60%),linear-gradient(180deg,#1d2742,#26365a);border-radius:20px;padding:8px 8px 6px;box-shadow:inset 0 0 0 2px #3f5a8a;-webkit-user-select:none;user-select:none}
@@ -117,6 +123,7 @@ button.row:hover{background:#ffffff14}button.row:focus-visible{outline:3px solid
 #okBtn.glow{outline:3px solid #f0b429;outline-offset:2px}
 button.bx{font-family:inherit;color:inherit;cursor:pointer}.fixrow{cursor:default}.bx.pop{animation:pop .3s}
 .cfgpicks{grid-template-columns:1fr 1fr}.cfgpicks .rt{font-size:16px;font-weight:800}.two{display:inline-block;font-size:11.5px;background:#ffe3c2;border-radius:8px;padding:1px 7px;margin-left:4px;vertical-align:middle}
+.learned{background:#f4f9ff;border:1px solid #d6e6f5;border-radius:14px;padding:8px 10px;margin:8px 0;text-align:left;font-size:14.5px}.learned small{color:#5c6a75}.learned div{margin-top:3px;line-height:1.6}.learned p{margin:4px 0 0}.wdots{text-align:center;font-size:13px;color:#4c5a65;letter-spacing:.5px}.wdots i{display:inline-block;width:14px;height:14px;border-radius:50%;margin:0 3px;vertical-align:-2px;background:#e6ebf0;font-style:normal}.wdots i.on{background:#f0b429}.gbook{font-size:14px;margin:4px 0 8px}
 .weak{margin:6px 0 10px}.weak .wk{margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline}.weak .wk small{color:#6b7783}
 .wr{display:grid;grid-template-columns:minmax(0,1.6fr) 1fr 40px 28px;gap:8px;align-items:center;font-size:13.5px;margin:3px 0}.wr small{color:#6b7783;text-align:right}
 .wbar{height:10px;background:#eef1f4;border-radius:6px;overflow:hidden}.wbar i{display:block;height:100%}.wtip{font-size:14px;margin:8px 0 0}
@@ -141,7 +148,7 @@ button.bx{font-family:inherit;color:inherit;cursor:pointer}.fixrow{cursor:defaul
 .corebar b{color:#fff}
 .flyer{position:fixed;z-index:30;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:22px;background:radial-gradient(circle at 35% 30%,#fff,#8fdcff 42%,#2f8fd0);pointer-events:none;transition:transform .2s ease-in,opacity .2s}
 .floater{position:absolute;z-index:4;right:10px;transform:translateY(-50%);font-weight:900;color:#ffe08a;text-shadow:0 2px 0 #0006;font-size:17px;pointer-events:none;animation:rise 1s forwards;white-space:nowrap}@keyframes rise{to{transform:translateY(-160%);opacity:0}}
-.msg{margin-top:8px;border-radius:14px;padding:8px 12px;font-size:14.5px;line-height:1.4;height:96px;overflow-y:auto;background:#f6f8fb;border:1px solid #e1e8ef;border-left:6px solid #b8c7d6}
+.msg{margin-top:8px;border-radius:14px;padding:8px 12px;font-size:14.5px;line-height:1.4;min-height:96px;max-height:170px;overflow-y:auto;background:#f6f8fb;border:1px solid #e1e8ef;border-left:6px solid #b8c7d6}
 .msg.good{background:linear-gradient(90deg,#e6f6ea,#f4fbf6);border-left-color:#4fa36a}.msg.bad{background:linear-gradient(90deg,#fdecea,#fff7f6);border-left-color:#d9776f}.msg.hint{background:linear-gradient(90deg,#fff5d2,#fffbec);border-left-color:#efc94c}
 .actrow{display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin-top:8px}
 .actrow button{min-height:54px}
@@ -149,7 +156,7 @@ button.bx{font-family:inherit;color:inherit;cursor:pointer}.fixrow{cursor:defaul
 .ov .box{background:#fffefa;border-radius:18px;padding:14px 16px;max-width:440px;width:100%;max-height:100%;overflow:auto;box-shadow:0 10px 30px #0005;text-align:center}
 .ov h3{margin:2px 0 6px;font-size:22px;font-weight:900;line-height:1.15}
 .ov p{margin:6px 0;font-size:15px;text-align:left}.ov ul{text-align:left;margin:6px 0;padding-left:20px;font-size:15px}
-.ov .ovk{margin:0;font-size:12.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#a0785a;text-align:center}
+.ov .ovk{margin:0;font-size:12.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#7d5a40;text-align:center}
 .ov .big{font-size:32px;font-weight:900;margin:2px 0}
 .ov .stars{font-size:34px;letter-spacing:4px;color:#f0b429;margin:2px 0}
 .ov .dd-btn{margin-top:8px}.ov .row2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
@@ -158,6 +165,7 @@ button.bx{font-family:inherit;color:inherit;cursor:pointer}.fixrow{cursor:defaul
 .picks.one{grid-template-columns:1fr}
 .pick{min-height:50px;border-radius:14px;border:2px solid #dcd6c8;border-bottom-width:4px;background:#fff;font-weight:800;font-size:16px;cursor:pointer;padding:6px 10px}
 .pick.right{border-color:#4fa36a;background:#e8f7ec}.pick.wrong{border-color:#d9776f;background:#fdeeed;opacity:.8}
+.pick.right .rk,.pick.wrong .rk{font-size:0;color:#fff}.pick.right .rk{background:#4fa36a}.pick.wrong .rk{background:#d9776f}.pick.right .rk:before{content:'✓';font-size:13px}.pick.wrong .rk:before{content:'✗';font-size:13px}
 .pfb{min-height:24px;margin-top:8px;text-align:left;font-size:14.5px}.pfb .good{color:#2f7a45;font-weight:700}.pfb .bad{color:#b04a3f;font-weight:700}
 .sidecol h3{margin:0 0 8px;font-size:18px;font-weight:900}
 .opts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -167,14 +175,13 @@ button.bx{font-family:inherit;color:inherit;cursor:pointer}.fixrow{cursor:defaul
 .log .empty{border-left-color:#e6e0d2;color:var(--muted)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "jour" "vid"}}
-#board.tall{--bx:34px}
 @media(max-width:700px){.app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}
  #practice{padding:12px 10px}.toprow h2{font-size:21px}.stat{min-width:58px;padding:4px 6px;flex:1}.stat b{font-size:18px}.hud{gap:6px;margin:6px 0}
- .goal{font-size:14px;flex-basis:100%;min-height:50px}.goal .big{font-size:19px}.msg{font-size:13.5px;height:104px}
+ .goal{font-size:14px;flex-basis:100%;min-height:50px}.goal .big{font-size:19px}.msg{font-size:13.5px;min-height:104px;max-height:200px}
  :root{--bx:clamp(30px,9.6vw,40px)}#board{padding:6px 6px 4px;gap:4px}.row{grid-template-columns:32px minmax(0,1fr)}.row .lab{font-size:14px}
  }
 .ov{bottom:auto;min-height:100%}.ov .box{max-height:none}.ov .scene{max-height:110px}.ov .por{width:64px;height:64px}
-@media(max-width:700px){#board.tall{--bx:min(30px,8.6vw)}}
+.corebar .cl{display:none}
 @media(max-width:360px){.row .boxes{gap:3px}:root{--bx:30px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -199,7 +206,7 @@ button.bx{font-family:inherit;color:inherit;cursor:pointer}.fixrow{cursor:defaul
 <div class="dd-help"><span id="tourSlot"></span><details class="dd-tips"><summary>More tips</summary><ul>
  <li>New here? Start with <b>Inspector School</b>, then <b>Inspection Levels</b>, then <b>Inspector Rush</b>.</li>
  <li>Check each row from the bottom up: Pauli (↑↓ per box), Hund (one ↑ in each box first), Aufbau (lower rows fill first).</li>
- <li>Count the electrons: the gray noble-gas core counts too. Cations lose electrons, anions gain them.</li>
+ <li>Count the electrons: the noble-gas core counts too (it is in the core line under the room). Cations lose electrons, anions gain them.</li>
  <li>Transition-metal cations: <b>4s leave first!</b> Bonus levels: Cr and Cu keep only one electron in 4s.</li>
  <li>No mistake? Tap <b>✅ Room is right</b>. Fixing: a tap changes a box empty → ↑ → ↑↓ → empty. Inspector Rush fixes rooms for you.</li>
  <li><b>💡 Hint</b> shows where to look, and <b>💡 Show me</b> shows the fix, but the room scores less. Keys: 1–6 pick a rule, R = room is right, H = hint, S = show me, N = next, P = periodic table.</li></ul></details></div>
@@ -209,12 +216,12 @@ button.bx{font-family:inherit;color:inherit;cursor:pointer}.fixrow{cursor:defaul
  <div class="toprow"><h2 id="modeTitle">Inspector School</h2></div>
  <div class="lvrow" id="lvRow" role="group" aria-label="Levels"></div>
  <div class="hud" id="hud"><span class="stat s1"><b id="hScore">0</b><small>⭐ Score</small></span><span class="stat s2"><b id="hCombo">0</b><small>🔥 Combo</small></span><span class="stat s3"><b id="hLife">∞</b><small id="hLifeL">❤️ Lives</small></span><button type="button" class="stat s4 ptbtn" id="ptBtn" aria-expanded="false" aria-controls="ptPanel"><b aria-hidden="true">🧪</b><small>Table</small></button><div class="goal" id="goal"></div></div>
- <div class="ptpanel" id="ptPanel" hidden role="region" aria-label="Periodic table"><div class="pthead"><b>🧪 Periodic table</b><button type="button" class="dd-btn-quiet" id="ptClose">Close ✕</button></div><div class="pt" id="ptGrid"></div><p class="ptinfo" id="ptInfo" role="status">Tap an element to see its block and the subshell its last electrons go into.</p><p class="ptkey"><span class="k s">s block</span><span class="k p">p block</span><span class="k d">d block (n − 1)</span><span class="k f">f block (n − 2)</span><span class="k ng">noble gas = a core like [Ar]</span></p></div>
+ <div class="ptpanel" id="ptPanel" hidden role="region" aria-label="Periodic table"><div class="pthead"><b>🧪 Periodic table</b><button type="button" class="dd-btn-quiet" id="ptClose">Close ✕</button></div><p class="tip ptswipe">↔ Swipe the table sideways for the p block and the noble gases.</p><div class="pt" id="ptGrid"></div><p class="ptinfo" id="ptInfo" role="status">Tap an element to see its block and the subshell its last electrons go into.</p><p class="ptkey"><span class="k s">s block</span><span class="k p">p block</span><span class="k d">d block (n − 1)</span><span class="k f">f block (n − 2)</span><span class="k ng">noble gas = a core like [Ar]</span></p></div>
  <div class="play">
-  <div class="boardcol">
-   <div class="boardwrap" id="boardwrap"><div id="board"><div id="ladder" role="group" aria-label="The guest’s orbital diagram, highest energy at the top. Tap the row with the mistake."></div></div>
+  <div class="boardcol dd-split" style="--dd-left-row:1">
+   <div class="boardwrap dd-split-left" id="boardwrap"><div id="board"><div id="ladder" role="group" aria-label="The guest’s orbital diagram, highest energy at the top. Tap the row with the mistake."></div></div>
     <div class="ov hidden" id="ov" role="dialog" aria-modal="false" aria-labelledby="ovT"><div class="box" id="ovBox"></div></div></div>
-   <div class="msg" id="msg" role="status" aria-live="polite"></div>
+   <div class="msg" id="msg"></div>
    <div class="rulepick hidden" id="rulePick" role="group" aria-label="Which rule does it break?"></div>
    <div class="actrow" id="actRow"><button type="button" class="dd-btn" id="okBtn">✅ Room is right</button><button type="button" class="dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button><button type="button" class="dd-btn hidden" id="nextBtn">Next room →</button></div>
    <div class="sr" id="sr" role="status" aria-live="polite"></div>
@@ -225,7 +232,7 @@ button.bx{font-family:inherit;color:inherit;cursor:pointer}.fixrow{cursor:defaul
 <details class="card side" id="refPanel"><summary>🧠 Reference</summary><div class="body" id="refBody"></div></details>
 <details class="card side" id="journey"><summary>🧭 Chemistry Journey <span class="badge" id="jChip" style="margin-left:auto;margin-right:6px">Level 1</span></summary><div class="body">
  <div class="xprow"><span id="lvl">Level 1</span><div class="track"><div class="fill" id="xpFill"></div></div><span id="xpTxt">0 / 100 XP</span></div>
- <div class="weak" id="weak"></div><div class="badges" id="badges"></div><button class="btn" id="resetBtn" style="margin-top:10px;font-size:14px;min-height:40px;background:#fff;border:2px solid #d5dce2;border-radius:12px;font-weight:800;cursor:pointer">Reset progress</button></div></details>
+ <p class="gbook" id="gbook"></p><div class="weak" id="weak"></div><div class="badges" id="badges"></div><button class="btn" id="resetBtn" style="margin-top:10px;font-size:14px;min-height:40px;background:#fff;border:2px solid #d5dce2;border-radius:12px;font-weight:800;cursor:pointer">Reset progress</button></div></details>
 <details class="card side" id="videoPanel"><summary>🎥 Learn with Dr. Dan</summary><div class="body"><div class="vidcard" id="vidCard"></div><div class="vwrap"><iframe id="player" title="Dr. Dan video" loading="lazy" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div></div></details>
 </div></div>
 <script>
@@ -268,7 +275,7 @@ const chgTxt=q=>(Math.abs(q)>1?Math.abs(q):'')+(q>0?'+':'−');
 /* a species from its id: 'Fe', 'Fe2+', 'O2-' */
 function sp(id){const m=/^([A-Z][a-z]?)(\d*)([+-]?)$/.exec(id);if(!m)throw new Error('bad species '+id);const Z=SYM.indexOf(m[1])+1;if(!Z)throw new Error('unknown element '+id);
  const q=m[3]?(m[3]==='+'?1:-1)*(m[2]?+m[2]:1):0,s=m[1];
- const name=q<0?(ANION[s]||NAME[Z-1]+' anion')+' ion':q>0?NAME[Z-1]+(isTM(Z)&&![21,30,39,47,48].includes(Z)?'('+ROMAN[q]+')':'')+' ion':NAME[Z-1];
+ const name=q<0?(ANION[s]||NAME[Z-1]+' anion')+' ion':q>0?NAME[Z-1]+((isTM(Z)&&![21,30,39,47,48].includes(Z)||Z===50||Z===82)?'('+ROMAN[q]+')':'')+' ion':NAME[Z-1];
  return {id,Z,q,sym:s,e:Z-q,name,html:s+(q?SUP(chgTxt(q)):''),text:s+(q?chgTxt(q):'')}}
 /* noble-gas core: the noble gas in the row above (neutral atoms with Z over 10 start with it filled; ions use their atom's core) */
 const autoCore=Z=>Z>10?Math.max(...NOBLE.filter(N=>N<Z)):0;
@@ -484,7 +491,7 @@ const LEARN=[
  {id:'aufbau',title:'Aufbau: bottom up',sp:['Be','B','N','Mg','Al','S'],kinds:['aufbauJump','aufbauLow'],method:'econf.config',topic:'Aufbau order',
   intro:['<b>Aufbau:</b> electrons fill the lowest energy subshell first. A higher row can’t have electrons while a lower one has room.','Order: '+DIAG+'.']},
  {id:'count',title:'Count the guests',sp:['Li','N','F','Na','P','Cl'],kinds:['count'],method:'econf.config',topic:'Electron count',
-  intro:['A neutral atom has as many electrons as its <b>atomic number</b>. Add up every arrow (the gray core counts too).','Too many or too few? That’s a wrong <b>electron count</b>.']},
+  intro:['A neutral atom has as many electrons as its <b>atomic number</b>. Add up every arrow (the core counts too).','Too many or too few? That’s a wrong <b>electron count</b>.']},
  {id:'s3d',title:'4s before 3d',sp:['K','Ca','Sc','Ti','V','Fe'],kinds:['d4s','aufbauJump','aufbauLow'],method:'econf.config',topic:'4s before 3d',
   intro:['<b>4s fills before 3d</b>: 4s is lower in energy, even though its n is bigger.','So Sc = [Ar]4s'+SUP(2)+'3d'+SUP(1)+', not [Ar]3d'+SUP(3)+'.']},
  {id:'cation',title:'Cations: 4s leave first',sp:['Na+','Mg2+','Ti2+','Fe2+','Fe3+','Zn2+'],kinds:['ion4s','count'],method:'econf.ions',topic:'Cations',
@@ -537,7 +544,7 @@ const MODES=[{id:'learn',title:'Inspector School',short:LEARN.length+' short les
 const GROUPS=['Learn','Practice','Test yourself'];
 const VIDEO_FOR={orb:['84sL9kEAVmQ',0,'Orbital Diagrams: Diagonal Method, Aufbau, Pauli Exclusion, and Hund’s Rule Explained!'],
  cfg:['a73T36_j0Xg',0,'How to write Electron Configuration by Reading Your Periodic Table']};
-const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in order: Inspector School, then Inspection Levels, then Inspector Rush. 📅 Daily Inspection has new rooms every day: keep your streak going.'],
+const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in order: Inspector School, then Inspection Levels, then Inspector Rush. 📅 Daily Inspection has new rooms every day, plus a room with a kind of mistake you missed before: keep your streak going.'],
  ['#lvRow','Lessons and levels. Each one adds new mistakes to catch: Pauli, Hund, Aufbau, the electron count, ions and the exceptions (bonus levels).'],
  ['#goal','The guest checking in, and how many electrons it has.'],
  ['#boardwrap','The guest’s room: an orbital diagram, lowest energy at the bottom. Most rooms have one mistake. Tap the row (subshell) where it is.'],
@@ -558,7 +565,7 @@ ui.lv=ui.lv||{};
 const S={mode:MODES.some(m=>m.id===ui.mode)?ui.mode:'learn',course:COURSES.includes(ui.course)?ui.course:COURSES[0],lv:0,def:null,queue:[],qi:0,room:null,x:null,B:null,phase:'',
  score:0,combo:0,lives:Infinity,miss:0,missR:0,slip:'',hinted:false,playing:false,lock:false,pauseAt:0,rushEnd:0,made:0,armAt:0,
  coreN:0,rows:null,gen:0,t0:Date.now(),log:[],cleanRun:0,lastSec:-1,last:'',scene:''};
-if(COURSES.includes(params.get('course')))S.course=params.get('course');
+{const c=(params.get('course')||'').toUpperCase();if(COURSES.includes(c))S.course=c}
 if(MODES.some(m=>m.id===params.get('mode')))S.mode=params.get('mode');
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
 function confetti(){if(RM)return;if(window.ddParty&&ddParty.celebrate())return;const c=['#ff7d73','#70b7e8','#8fd8c8','#f7c968','#b9a3e6'];for(let i=0;i<50;i++){const p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.background=c[i%5];p.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),3600)}}
@@ -572,7 +579,7 @@ function sfx(k){if(!SND)return;try{if(k==='tap')tone(440,.07,'triangle',.04);
  else if(k==='fix')[0,4,7,12].forEach((s,i)=>tone(523*Math.pow(2,s/12),.2,'triangle',.06,i*.06));
  else if(k==='win')[0,4,7,12,16,19].forEach((s,i)=>tone(523*Math.pow(2,s/12),.25,'triangle',.06,i*.09))}catch(e){}}
 /* ---------- journey (XP, badges) ---------- */
-const JK=GAME_KEY+'-journey',jBlank=()=>({xp:0,rooms:0,correct:0,best:0,hund:0,fours:0,anions:0,aufbau:0,learn:{},stack:{},rush:0,badges:{},seen:{},rs:{},dLast:'',streak:0,daily:{}});
+const JK=GAME_KEY+'-journey',jBlank=()=>({xp:0,rooms:0,correct:0,best:0,hund:0,fours:0,anions:0,aufbau:0,learn:{},stack:{},rush:0,badges:{},seen:{},rs:{},dLast:'',streak:0,daily:{},due:[],gz:{},rr:{},freeze:0,sBest:0,rushB:{}});
 const ART=(n,cls)=>`<img src="assets/${n}.webp" class="${cls||''}" alt="" onerror="this.remove()">`;
 /* cutscene the first time a player reaches each part (J.seen, marked on Start); key = lesson or level id */
 const SCENE={pauli:'ground',ground:'ground',hund:'pparty',pparty:'pparty',aufbau:'core',third:'core',s3d:'d',dclimb:'d',cation:'checkout',cations:'checkout',fours:'checkout',anion:'checkin',anions:'checkin',exc:'bonus',bonus:'bonus',bonus5:'bonus'};
@@ -584,19 +591,25 @@ const BADGES=[['first','🛎️ First Inspection','Inspect your first room',j=>j
  ['fours','➖ 4s Leave First','Catch 5 ions that lost the wrong electrons',j=>j.fours>=5],['anion','➕ Electron Magnet','10 anion rooms right',j=>j.anions>=10],
  ['core','🗝️ Master Key','Catch 10 Aufbau mistakes',j=>j.aufbau>=10],['school','🎓 Graduate','Finish Inspector School',j=>LEARN.every(l=>j.learn[l.id])],
  ['stars','⭐ Three Stars','3 stars on a level',j=>Object.values(j.stack).some(s=>s>=3)],['exc','🌗 Half-Full, Full','Clear a bonus level',j=>STACK.some(l=>l.bonus&&j.stack[l.id])],
- ['double','🛎️ Double Trouble','Fix 3 rooms with two mistakes',j=>(j.doubles||0)>=3],['daily','📅 Regular Guest','3-day Daily Inspection streak',j=>j.streak>=3],
+ ['double','🛎️ Double Trouble','Fix 3 rooms with two mistakes',j=>(j.doubles||0)>=3],['daily','📅 Regular Guest','3-day Daily Inspection streak',j=>j.streak>=3],['week','🗓️ Week-Long Stay','7-day Daily Inspection streak',j=>(j.sBest||0)>=7],['month','🏆 Hotel Regular','30-day Daily Inspection streak',j=>(j.sBest||0)>=30],
  ['all','🏨 Top Floor','Clear every level in your course',j=>levelsFor('stack',S.course).every(l=>j.stack[l.id])],['rush','⏱️ Rush Hour','1500 in Inspector Rush',j=>j.rush>=1500]];
 function saveJ(){try{localStorage.setItem(JK2,JSON.stringify(J))}catch(e){}}
-function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100;$('jChip').textContent=`Level ${l} • ${J.xp} XP`;$('lvl').textContent='Level '+l;$('xpFill').style.width=i+'%';$('xpTxt').textContent=i+' / 100 XP';
+const RANKS=[[1,'Trainee'],[3,'Junior Inspector'],[6,'Inspector'],[10,'Senior Inspector'],[15,'Chief Inspector']],rankOf=l=>RANKS.filter(r=>l>=r[0]).pop()[1];
+function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100,gn=Object.keys(J.gz||{}).length;$('jChip').textContent=`${rankOf(l)} • ${J.xp} XP`;$('lvl').textContent=`Level ${l} · ${rankOf(l)}`;
+ $('gbook').innerHTML=`🛎️ <b>Guest book:</b> ${gn} element${gn===1?'':'s'} inspected with no mistakes${gn?' (✓ on the 🧪 Table)':''}. Next rank: ${(RANKS.find(r=>r[0]>l)||[0,'top rank reached'])[1]}${RANKS.find(r=>r[0]>l)?` at level ${RANKS.find(r=>r[0]>l)[0]}`:''}.`;$('xpFill').style.width=i+'%';$('xpTxt').textContent=i+' / 100 XP';
  $('badges').innerHTML=BADGES.map(([id,t,d])=>`<div class="bdg ${J.badges[id]?'got':''}"><img src="assets/ach-${id}.webp" alt="" onerror="this.parentNode.classList.add('noimg');this.remove()"><b><i class="be">${t.split(' ')[0]} </i>${t.split(' ').slice(1).join(' ')}</b><span>${d}</span></div>`).join('')}
 /* 📊 your weak spot: first-try accuracy for each rule (and the write-it and unpaired questions), with a lesson to practice */
 const RS_NAME={aufbau:['⬆️','Aufbau (filling order)','aufbau'],pauli:['⇅','Pauli','pauli'],hund:['🏠','Hund’s rule','hund'],count:['🔢','Electron count','count'],ion:['➖','Ions: 4s leave first','cation'],exception:['🌗','Exceptions (Cr, Cu)','exc'],ok:['✅','Rooms with no mistake','mix'],cfg:['📝','Writing the configuration','s3d'],mag:['🧲','Unpaired electrons','hund']};
-function renderWeak(){const rows=Object.keys(RS_NAME).filter(k=>J.rs[k]&&J.rs[k].n).map(k=>({k,n:J.rs[k].n,p:Math.round(100*J.rs[k].ok/J.rs[k].n)}));
+const recent=k=>{const a=J.rr&&J.rr[k];return a&&a.length?Math.round(100*a.reduce((x,y)=>x+y,0)/a.length):J.rs[k]&&J.rs[k].n?Math.round(100*J.rs[k].ok/J.rs[k].n):0};
+const medal=k=>{const a=(J.rr&&J.rr[k])||[],p=recent(k);return a.length<5?'':p>=90?'🥇':p>=70?'🥈':'🥉'};
+function rrPush(k,ok){J.rr=J.rr||{};J.rr[k]=(J.rr[k]||[]).concat(ok?1:0).slice(-10)}
+function renderWeak(){const rows=Object.keys(RS_NAME).filter(k=>J.rs[k]&&J.rs[k].n).map(k=>({k,n:J.rs[k].n,p:recent(k)}));
  if(!rows.length){$('weak').innerHTML='<p class="tip">📊 Inspect a few rooms to see which rules you catch best.</p>';return}
  const w=rows.filter(r=>r.n>=3&&r.p<80).sort((a,b)=>a.p-b.p)[0],L=LEARN.findIndex(l=>w&&l.id===RS_NAME[w.k][2]);
- $('weak').innerHTML=`<p class="wk"><b>📊 Your weak spot</b> <small>first try, this device</small></p>${rows.map(r=>`<div class="wr"><span>${RS_NAME[r.k][0]} ${RS_NAME[r.k][1]}</span><span class="wbar"><i style="width:${r.p}%;background:${r.p>=80?'#5fb77a':r.p>=60?'#f0b429':'#e07a6c'}"></i></span><b>${r.p}%</b><small>${r.n}</small></div>`).join('')}
+ $('weak').innerHTML=`<p class="wk"><b>📊 Your weak spot</b> <small>first try, last 10 tries</small></p>${rows.map(r=>`<div class="wr"><span>${RS_NAME[r.k][0]} ${RS_NAME[r.k][1]}</span><span class="wbar"><i style="width:${r.p}%;background:${r.p>=80?'#5fb77a':r.p>=60?'#f0b429':'#e07a6c'}"></i></span><b>${r.p}%</b><small>${medal(r.k)||r.n}</small></div>`).join('')}
  ${w?`<p class="wtip">Most missed: <b>${RS_NAME[w.k][1]}</b>.${L>=0?` <button type="button" class="dd-btn-quiet" id="weakGo">Practice: Lesson ${L+1} →</button>`:''}</p>`:rows.some(r=>r.n>=3)?'<p class="wtip">No weak spot yet: 80% or better on everything you’ve tried. 🎉</p>':''}`;
- if($('weakGo'))$('weakGo').onclick=()=>{S.mode='learn';ui.mode='learn';saveUI();buildModes();startLevel(L);goTop()}}
+ if($('weakGo'))$('weakGo').onclick=()=>goLesson(L)}
+function goLesson(L){S.mode='learn';ui.mode='learn';saveUI();buildModes();startLevel(L);goTop()}
 function badgeCheck(){BADGES.forEach(([id,t,,ok])=>{if(!J.badges[id]&&ok(J)){J.badges[id]=1;toast('Badge earned: '+t)}});saveJ();renderJ();renderWeak()}
 function xp(n){const before=Math.floor(J.xp/100);J.xp+=n;if(Math.floor(J.xp/100)>before)toast('Level up!')}
 /* ---------- stats (track.js): one ddTrack per room ---------- */
@@ -618,24 +631,26 @@ function draw(){if(!S.B)return;
   r.querySelectorAll('.bx').forEach((b,i)=>{const box=bx[i];for(let j=0;j<2;j++){const a=b.children[j],v=box[j];a.className='a'+(v?' on '+v:'');a.textContent=v==='d'?'↓':'↑'}
    if(S.fixUI)b.setAttribute('aria-label',`${SUB[k].nm} box ${i+1}: ${box.length?box.map(arrowWord).join(' and '):'empty'}. Tap to change.`)});
   r.setAttribute('aria-label',`${SUB[k].nm}: `+bx.map((b,i)=>`box ${i+1} ${b.length?b.map(arrowWord).join(' and '):'empty'}`).join(', '))});
- const cb=$('coreBar');if(cb){const hid=SUBS.slice(0,S.rows.min).map(s=>s.k);cb.innerHTML=S.coreN?`<b>[${NSYM[S.coreN]}]</b> core below (always right): ${hid.map(k=>SUB[k].nm+SUP(SUB[k].cap)).join(' ')}`:''}}
+ const cb=$('coreBar');if(cb){const hid=SUBS.slice(0,S.rows.min).map(s=>s.k);cb.innerHTML=S.coreN?`<b>[${NSYM[S.coreN]}]</b> core = ${S.coreN} electrons, always right`:'';cb.title=S.coreN?`[${NSYM[S.coreN]}] = ${hid.map(k=>SUB[k].nm+SUB[k].cap).join(' ')}`:''}}
 function clearMarks(){$('ladder').querySelectorAll('.row').forEach(r=>r.classList.remove('glow','sus'));$('okBtn').classList.remove('glow')}
 function shake(el){if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),420)}
 /* ---------- timer (Inspector Rush) ---------- */
 function loop(now){requestAnimationFrame(loop);if(!S.playing||S.pauseAt||S.mode!=='rush')return;
- const left=Math.max(0,S.rushEnd-now),sec=Math.ceil(left/1000);if(sec!==S.lastSec){S.lastSec=sec;$('hLife').textContent=sec}if(left<=0)endRush()}
+ const left=Math.max(0,S.rushEnd-now),sec=Math.ceil(left/1000);if(sec!==S.lastSec){S.lastSec=sec;$('hLife').textContent=sec;$('hLife').parentElement.classList.toggle('hot',sec<=10);
+  if(sec===30||sec===10)sr(sec+' seconds left');if(sec<=5&&sec>0)tone(990,.05,'square',.02)}if(left<=0)endRush()}
 function pause(){if(!S.pauseAt)S.pauseAt=performance.now()}
 function resume(){if(S.pauseAt){S.rushEnd+=performance.now()-S.pauseAt;S.pauseAt=0}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else if(ovClosed())resume()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return pause();if(ovClosed())resume();
+ if(S.booted&&S.vd!==today()){S.vd=today();buildModes();if(S.mode==='daily'&&!S.playing)startLevel(0);else renderLv()}});
 /* ---------- messages ---------- */
 function msg(h,k){const m=$('msg');m.className='msg'+(k?' '+k:'');m.innerHTML=h;m.scrollTop=0;sr(h)}
 const mCard=(id,o)=>window.ddMethod&&ddMethod.has(id)?ddMethod.html(id,o).replace('How we solve it in class','How we do it in class: '+(ddMethod.cards&&ddMethod.cards[id]?ddMethod.cards[id].title:'')):'';
 const mLink=id=>window.ddMethod&&ddMethod.has(id)?` <button type="button" class="linkbtn" data-m="${id}">📘 How we do it in class</button>`:'';
 const RULE_METHOD={pauli:'econf.orbitalDiagram',hund:'econf.orbitalDiagram',aufbau:'econf.config',count:'econf.config',ion:'econf.ions',exception:'econf.exceptions'};
-$('msg').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)showMethod(b.dataset.m)});
+$('msg').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b&&ovClosed()&&S.playing)showMethod(b.dataset.m)});
 /* iPhone: a quick 2nd tap right after the page redraws can zoom the page (touch-action can't stop it when the 1st tap's button was replaced). Cancel the zoom and still count the tap as a click. */
-document.addEventListener('touchstart',e=>{const t=e.touches[0];S.t0=t?[t.clientX,t.clientY]:null},{passive:true});
-document.addEventListener('touchend',e=>{const n=Date.now(),t=e.changedTouches[0],moved=!S.t0||!t||Math.abs(t.clientX-S.t0[0])+Math.abs(t.clientY-S.t0[1])>12;if(moved){S.lastTouch=0;return}const quick=n-(S.lastTouch||0)<350;S.lastTouch=n;if(!quick||e.touches.length||e.changedTouches.length>1)return;e.preventDefault();const b=e.target.closest&&e.target.closest('button,a[href],.row,.pe,summary');if(b&&!b.disabled)b.click()},{passive:false});
+document.addEventListener('touchstart',e=>{const t=e.touches[0];S.tp=t?[t.clientX,t.clientY]:null},{passive:true});
+document.addEventListener('touchend',e=>{const n=Date.now(),t=e.changedTouches[0],moved=!S.tp||!t||Math.abs(t.clientX-S.tp[0])+Math.abs(t.clientY-S.tp[1])>12;if(moved){S.lastTouch=0;return}const quick=n-(S.lastTouch||0)<350;S.lastTouch=n;if(!quick||e.touches.length||e.changedTouches.length>1)return;if(e.target.closest&&e.target.closest('input,select,textarea,label'))return;e.preventDefault();const b=e.target.closest&&e.target.closest('button,a[href],.row,.pe,summary,[role=button]');if(b&&!b.disabled)b.click()},{passive:false});
 function showMethod(id){ovShow(`${mCard(id,{open:true})}<button type="button" class="dd-btn dd-wide" id="backBtn">Back to the room →</button>`);$('backBtn').onclick=ovHide;$('backBtn').focus({preventScroll:true})}
 /* ---------- one room ---------- */
 function ovClosed(){return $('ov').classList.contains('hidden')}
@@ -643,7 +658,7 @@ const can=()=>S.playing&&!S.lock&&ovClosed()&&performance.now()>=S.armAt;   /* a
 function setAct(){const p=S.phase;$('okBtn').classList.toggle('hidden',p!=='find');$('hintBtn').classList.toggle('hidden',p!=='find');$('nextBtn').classList.toggle('hidden',p!=='done');
  $('rulePick').classList.toggle('hidden',p!=='rule'&&p!=='fix'&&p!=='quiz');$('actRow').classList.toggle('one',p==='done');$('actRow').classList.toggle('hidden',p==='rule'||p==='fix'||p==='quiz'||!S.playing&&p!=='find')}
 function startRoom(r){S.room=r;S.x=r.x;S.B=r.B;S.phase='find';S.missR=0;S.slip='';S.hinted=false;S.showed=false;S.quiz=[];S.qMiss=0;S.cfgShown=0;
- if(!r.parts)r.parts=r.kind==='ok'?[]:[{kind:r.kind,rule:r.rule,rows:r.rows,why:r.why}];S.left=r.parts.slice();S.cur=null;setFindRows();S.t0=Date.now();S.lock=false;S.coreN=autoCore(r.x.Z);
+ if(!r.parts)r.parts=r.kind==='ok'?[]:[{kind:r.kind,rule:r.rule,rows:r.rows,why:r.why}];S.left=r.parts.slice();S.cur=null;setFindRows();S.t0=Date.now();S.lock=false;S.armAt=performance.now()+400;S.coreN=autoCore(r.x.Z);
  buildLadder(rowsFor([r.id]));draw();goal();$('rulePick').innerHTML='';setAct();
  msg(`${r.again?'🔁 <b>This kind of mistake is back.</b> ':''}🛎️ <b>${r.x.html}</b> checked in with <b>${r.x.e}</b> electron${r.x.e===1?'':'s'}. ${r.parts.length>1?'This room has <b>two</b> mistakes. Tap a row with one of them.':'Tap the row with the mistake, or tap <b>✅ Room is right</b>.'}`)}
 /* rows still to find (two-mistake rooms: both parts until one is fixed) */
@@ -655,14 +670,14 @@ function roomRight(){if(!can()||S.phase!=='find')return;ac();const r=S.room;
  if(r.kind!=='ok')return oops($('okBtn'),'🔎 Look again: this room breaks a rule. Check it row by row, and count the electrons.','okWrong');
  const clean=!S.missR&&!S.hinted;let pts=0;if(clean){S.combo++;pts=100+10*Math.min(S.combo-1,10)}S.score+=pts;sfx('fix');
  msg(`✅ Right: this room follows every rule${pts?` · <b>+${pts}</b>`:''}.`,'good');if(S.mode==='rush')return roomDone(clean);afterFix()}
-function found(k){const r=S.room,first=!S.missR&&!S.hinted&&S.left.length===r.parts.length;S.phase='rule';clearMarks();
+function found(k){const r=S.room,first=!S.missR&&!S.hinted&&S.left.length===r.parts.length;S.phase='rule';S.armAt=performance.now()+450;clearMarks();
  (r.rows==='any'?[...$('ladder').querySelectorAll('.row')].map(e=>e.dataset.k):r.rows).forEach(q=>{const e=rowEl(q);if(e)e.classList.add('sus')});
  if(first){S.combo++;S.score+=50}sfx('ding');hud();
  const ch=['aufbau','pauli','hund','count'];if(r.x.q>0&&isTM(r.x.Z))ch.push('ion');if(CLASS_EXC[r.x.Z])ch.push('exception');
  $('rulePick').innerHTML=`<p class="rq">${r.rows==='any'?'Something’s off with this room.':`Found it in ${SUB[k].nm}!`} Which rule does it break?</p><div class="picks">${ch.map((c,i)=>`<button type="button" class="pick" data-r="${c}"><span class="rk">${i+1}</span><span class="rt">${RULES[c][0]} <b>${RULES[c][1]}</b></span><small>${RULES[c][2]}</small></button>`).join('')}</div>`;
  $('rulePick').querySelectorAll('.pick').forEach(b=>b.onclick=()=>pickRule(b));setAct();
  msg(`🔎 ${first?'<b>+50</b> ':''}You found the mistake. Now pick the rule it breaks.`,'good');
- if(window.ddView&&phone())try{ddView.reveal($('rulePick'),{block:'nearest',margin:84})}catch(e){}}
+ if(window.ddView&&small())try{ddView.reveal($('rulePick'),{block:'nearest',margin:84})}catch(e){}}
 function whyNot(c,r){const x=r.x,n=x.Z>36?5:4;
  return {pauli:'Pauli is fine: every box here has ↑↓ or one arrow, never two the same way.',
   hund:'Hund is fine: in each subshell the single electrons spread out first and point the same way.',
@@ -680,26 +695,26 @@ function pickRule(b){if(!can()||S.phase!=='rule'||b.disabled)return;ac();const r
  startFix(pts)}
 /* ---------- fix it: the student repairs the room box by box ---------- */
 const markRows=cls=>{const r=S.room;(r.rows==='any'?[]:r.rows).forEach(k=>{const e=rowEl(k);if(e)e.classList.add(cls)})};
-function startFix(pts){const r=S.room;S.phase='fix';S.fixTaps=0;S.B=copyB(S.B);buildLadder(rowsFor([r.id]),true);draw();markRows('sus');
- $('rulePick').innerHTML=`<p class="rq">🔧 Now fix the room.</p><p class="fixtip">Tap a box to change it: empty → ↑ → ↑↓ → empty.</p><div class="fixbar"><span id="fixCount" role="status"></span><button type="button" class="dd-btn-quiet" id="showBtn">💡 Show me</button></div>`;
+function startFix(pts){const r=S.room;S.phase='fix';S.fixTaps=0;S.armAt=performance.now()+450;S.B=copyB(S.B);buildLadder(rowsFor([r.id]),true);draw();markRows('sus');
+ $('rulePick').innerHTML=`<p class="rq">🔧 Now fix the room.</p><p class="fixtip">Tap a box to change it: empty → ↑ → ↑↓ → empty.</p><div class="fixbar"><span id="fixCount"></span><button type="button" class="dd-btn-quiet" id="showBtn">💡 Show me</button></div>`;
  $('showBtn').onclick=showMe;setAct();fixCount();
- msg(`✅ <b>Right rule!</b>${pts?` <b>+${pts}</b>`:''} ${r.why}${mLink(RULE_METHOD[r.rule])}<br><b>Now fix it:</b> tap the boxes until the room follows every rule.`,'good');
- if(window.ddView&&phone())try{ddView.reveal($('board'),{block:'nearest',margin:84})}catch(e){}
+ msg(`✅ <b>Right rule!</b>${pts?` <b>+${pts}</b>`:''} ${r.why}${mLink(RULE_METHOD[r.rule])}`,'good');
+ if(window.ddView&&small())try{ddView.reveal($('board'),{block:'nearest',margin:84})}catch(e){}
  setTimeout(()=>{const b=$('ladder').querySelector('.row.sus .bx')||$('ladder').querySelector('.bx');if(b&&S.phase==='fix')b.focus({preventScroll:true})},60)}
 function fixCount(){const x=S.x,t=total(S.B),e=$('fixCount');if(!e)return;e.className=t===x.e?'ok':'';e.innerHTML=`Electrons: <b>${t}</b> of ${x.e}${t===x.e?' (right number)':t<x.e?` (add ${x.e-t})`:` (remove ${t-x.e})`}`}
 function tapBox(k,i){if(!can()||S.phase!=='fix')return;ac();tapFix(S.B,k,i);S.fixTaps++;sfx('tap');draw();fixCount();
  const b=$('ladder').querySelector(`.row[data-k="${k}"] .bx[data-i="${i}"]`);if(b&&!RM){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
  sr(`${SUB[k].nm} box ${i+1}: ${S.B[k][i].length?S.B[k][i].map(arrowWord).join(' and '):'empty'}. ${total(S.B)} of ${S.x.e} electrons.`);
-  const f=faults(S.B,S.x);if(!f.length){S.lock=true;setTimeout(()=>finishFix(false),RM?100:350)}
- else if(S.left.length>1&&!f.includes(S.cur.rule)&&f.every(q=>S.left.some(p=>p!==S.cur&&p.rule===q))){S.lock=true;setTimeout(partDone,RM?100:350)}}
+  const f=faults(S.B,S.x),g=S.gen;if(!f.length){S.lock=true;setTimeout(()=>{if(g===S.gen)finishFix(false)},RM?100:350)}
+ else if(S.left.length>1&&!f.includes(S.cur.rule)&&f.every(q=>S.left.some(p=>p!==S.cur&&p.rule===q))){S.lock=true;setTimeout(()=>{if(g===S.gen)partDone()},RM?100:350)}}
 /* two-mistake rooms: one part fixed, back to finding the other */
-function partDone(){const r=S.room;S.lock=false;S.left=S.left.filter(p=>p!==S.cur);S.cur=null;setFindRows();S.phase='find';sfx('fix');
+function partDone(){const r=S.room;S.lock=false;S.armAt=performance.now()+450;S.left=S.left.filter(p=>p!==S.cur);S.cur=null;setFindRows();S.phase='find';sfx('fix');
  const pts=S.showed?0:25;S.score+=pts;hud();buildLadder(rowsFor([r.id]));draw();$('rulePick').innerHTML='';setAct();
- msg(`✅ <b>One fixed!</b>${pts?` <b>+${pts}</b>`:''} But this room still breaks a rule. Find the <b>other</b> mistake.`,'good');
- if(window.ddView&&phone())try{ddView.reveal($('board'),{block:'nearest',margin:84})}catch(e){}}
-function showMe(){if(!can()||S.phase!=='fix')return;S.showed=true;S.lock=true;const r=S.room;
- if(S.left.length>1){S.cur.rows.forEach(k=>S.B[k]=r.fix[k].map(v=>v.slice()));draw();fixCount();return setTimeout(partDone,RM?100:500)}
- S.B=copyB(r.fix);draw();fixCount();setTimeout(()=>finishFix(false),RM?100:500)}
+ msg(`✅ <b>One fixed!</b>${pts?` <b>+${pts}</b>`:''} But this room still breaks a rule. Find the <b>other</b> mistake.`,'good');setTimeout(()=>{const e=$('ladder').querySelector('.row');if(e&&S.phase==='find')e.focus({preventScroll:true})},60);
+ if(window.ddView&&small())try{ddView.reveal($('board'),{block:'nearest',margin:84})}catch(e){}}
+function showMe(){if(!can()||S.phase!=='fix')return;S.showed=true;S.lock=true;const r=S.room,g=S.gen;
+ if(S.left.length>1){S.cur.rows.forEach(k=>S.B[k]=r.fix[k].map(v=>v.slice()));draw();fixCount();return setTimeout(()=>{if(g===S.gen)partDone()},RM?100:500)}
+ S.B=copyB(r.fix);draw();fixCount();setTimeout(()=>{if(g===S.gen)finishFix(false)},RM?100:500)}
 function finishFix(auto,pts){const r=S.room,x=r.x;S.lock=false;S.left=[];if(auto)S.B=copyB(r.fix);
  const fp=!auto&&!S.showed?25+5*Math.min(S.combo,10):0;S.score+=fp;sfx('fix');
  if(!S.fixUI||auto){buildLadder(rowsFor([r.id]),true);draw()}clearMarks();
@@ -716,12 +731,12 @@ function afterFix(){const r=S.room,x=r.x,q=[];
 function nextQuiz(){const z=S.quiz[0];S.phase='quiz';S.qTry=0;S.qAt=Date.now();const o=shuf(z.opts);
  $('rulePick').innerHTML=`<p class="rq">${z.q}</p><div class="picks cfgpicks">${o.map((t,i)=>`<button type="button" class="pick" data-i="${i}"><span class="rk">${i+1}</span><span class="rt">${t}</span></button>`).join('')}</div>`;
  $('rulePick').querySelectorAll('.pick').forEach((b,i)=>b.onclick=()=>pickQuiz(b,o[i]));setAct();
- if(window.ddView&&phone())try{ddView.reveal($('rulePick'),{block:'nearest',margin:84})}catch(e){}}
+ if(window.ddView&&small())try{ddView.reveal($('rulePick'),{block:'nearest',margin:84})}catch(e){}}
 function pickQuiz(b,t){if(!can()||S.phase!=='quiz'||b.disabled)return;if(Date.now()-(S.qAt||0)<450)return;/* a quick second tap on the last answer must not land on the new question */ac();const z=S.quiz[0],rs=J.rs[z.k]=J.rs[z.k]||{n:0,ok:0};
- if(t!==z.ans){b.classList.add('wrong');b.disabled=true;S.qTry++;if(S.qTry===1)rs.n++;
+ if(t!==z.ans){b.classList.add('wrong');b.disabled=true;S.qTry++;if(S.qTry===1){rs.n++;rrPush(z.k,0);if(z.k==='cfg')S.cfgN++}
   return oops(b,'🔎 '+(z.whyNot[t]||'Not that one.')+' Try another.',z.k==='cfg'?'writeIt':'unpaired')}
  b.classList.add('right');$('rulePick').querySelectorAll('.pick').forEach(p=>p.disabled=true);
- if(!S.qTry){rs.n++;rs.ok++;S.combo++;z.pts=30+5*Math.min(S.combo,10);S.score+=z.pts}sfx('ding');hud();
+ if(!S.qTry){rs.n++;rs.ok++;rrPush(z.k,1);if(z.k==='cfg'){S.cfgN++;S.cfgOk++}S.combo++;z.pts=30+5*Math.min(S.combo,10);S.score+=z.pts}sfx('ding');hud();
  S.quiz.shift();msg(`✅ <b>Right!</b>${z.pts?` <b>+${z.pts}</b>`:''} ${z.why}`,'good');
  if(S.quiz.length)return setTimeout(()=>{if(S.phase==='quiz')nextQuiz()},RM?200:900);
  roomDone(!S.missR&&!S.hinted&&!S.showed)}
@@ -731,9 +746,10 @@ function oops(el,text,slip){S.combo=0;S.miss++;S.missR++;if(S.phase==='quiz')S.q
  if(S.mode==='stack'&&S.phase!=='quiz'){S.lives--;hud();if(S.lives<=0)return lose()}hud()}
 function showWhere(){const r=S.room;clearMarks();if(r.kind==='ok')$('okBtn').classList.add('glow');else(r.rows==='any'?[...$('ladder').querySelectorAll('.row')].map(e=>e.dataset.k):r.rows).forEach(k=>{const e=rowEl(k);if(e)e.classList.add('glow')})}
 function hint(){if(!can()||S.phase!=='find')return;const r=S.room;S.hinted=true;showWhere();
- msg('💡 '+(r.kind==='ok'?'Check every rule in every row, and count the electrons. Maybe nothing is wrong!':r.rows==='any'?`Count the electrons: ${r.x.html} should have <b>${r.x.e}</b> (the gray core counts too).`:`Look closely at the glowing row${r.rows.length>1?'s':''}.`)+' <small>(This room scores less.)</small>','hint')}
+ msg('💡 '+(r.kind==='ok'?'Check every rule in every row, and count the electrons. Maybe nothing is wrong!':r.rows==='any'?`Count the electrons: ${r.x.html} should have <b>${r.x.e}</b> (the core counts too).`:`Look closely at the glowing row${r.rows.length>1?'s':''}.`)+' <small>(This room scores less.)</small>','hint')}
 function roomDone(clean){const r=S.room,gen=S.gen;S.phase='done';S.made++;J.rooms++;
- const found=!(S.missR-S.qMiss)&&!S.hinted&&!S.showed;(r.parts.length?r.parts.map(p=>p.rule):['ok']).forEach(k=>{const v=J.rs[k]=J.rs[k]||{n:0,ok:0};v.n++;if(found)v.ok++});
+ const found=!(S.missR-S.qMiss)&&!S.hinted&&!S.showed;(r.parts.length?r.parts.map(p=>p.rule):['ok']).forEach(k=>{const v=J.rs[k]=J.rs[k]||{n:0,ok:0};v.n++;if(found)v.ok++;rrPush(k,found)});r.ok=found;S.armAt=performance.now()+450;
+ if(clean)J.gz[r.x.Z]=1;if(S.mode!=='rush')dueNote(r,found);
  /* missed rooms come back: a room of the same kind, 3 rooms later (Inspector School and Inspection Levels, at most 3 a level) */
  if(!found&&r.parts.length&&(S.mode==='learn'||S.mode==='stack')&&S.backs<3){const b=comebackRoom(S.def.sp||S.def.pool,r);if(b){S.backs++;S.queue.splice(Math.min(S.qi+3,S.queue.length),0,b);S.backMsg=1}}
  if(S.mode!=='rush')$('rulePick').innerHTML='';
@@ -754,14 +770,26 @@ function goal(){ptMark();const x=S.x;if(!x){const d=S.def;$('goal').innerHTML=d?
 /* ---------- 📅 Daily Inspection: same rooms for everyone today, streak ---------- */
 function today(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function yesterday(){const d=new Date();d.setDate(d.getDate()-1);return today(d)}
-const streakNow=()=>J.dLast===today()||J.dLast===yesterday()?J.streak:0;
-const dailyShort=()=>J.daily[today()]!==undefined?`Done today ✓ · 🔥 ${streakNow()}-day streak`:`${DAILY_N} rooms, the same for everyone today${streakNow()?` · 🔥 ${streakNow()}`:''}`;
-function dailyDone(){const t=today(),first=J.daily[t]===undefined;J.daily[t]=Math.max(J.daily[t]||0,S.score);
- if(first){J.streak=J.dLast===yesterday()?J.streak+1:1;J.dLast=t}const keep={};Object.keys(J.daily).sort().slice(-30).forEach(k=>keep[k]=J.daily[k]);J.daily=keep;return first}
+function addDays(d,n){const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+n);return today(t)}
+const dk=d=>d+'|'+S.course;
+/* streak: one day off is forgiven once per 7-day streak (🛎️ late checkout) */
+const streakNow=()=>J.dLast===today()||J.dLast===yesterday()||(J.freeze&&J.dLast===addDays(today(),-2))?J.streak:0;
+const dueNow=()=>(J.due||[]).find(q=>q.c===S.course&&q.day<=today());
+const dailyShort=()=>J.daily[dk(today())]!==undefined?`Done today ✓ · 🔥 ${streakNow()}-day streak`:`${DAILY_N} rooms, the same for everyone today${dueNow()?' + 🔁 1 from last time':''}${streakNow()?` · 🔥 ${streakNow()}`:''}`;
+function dailyDone(){const t=S.day,first=J.daily[dk(t)]===undefined,newDay=J.dLast!==t;J.daily[dk(t)]=Math.max(J.daily[dk(t)]||0,S.score);
+ if(first&&newDay){const y=addDays(t,-1);if(J.dLast===y)J.streak++;else if(J.freeze&&J.dLast===addDays(t,-2)){J.freeze--;J.streak++;toast('🛎️ Late checkout: your streak kept going after a day off.')}else J.streak=1;
+  J.dLast=t;J.sBest=Math.max(J.sBest||0,J.streak);if(J.streak%7===0&&!J.freeze){J.freeze=1;toast('🛎️ Late checkout earned: one day off won’t break your streak.')}}
+ const keep={};Object.keys(J.daily).sort().slice(-60).forEach(k=>keep[k]=J.daily[k]);J.daily=keep;return first}
+/* 7 dots: the last 7 days, gold when a Daily Inspection was done */
+function weekDots(){let h='';for(let i=6;i>=0;i--){const d=addDays(today(),-i),on=Object.keys(J.daily).some(k=>k.startsWith(d));h+=`<i class="${on?'on':''}" title="${d}"></i>`}return `<p class="wdots" aria-label="Daily Inspections in the last 7 days">${h} <span>last 7 days</span></p>`}
+/* 🔁 spaced comebacks: a missed kind of mistake comes back in Daily Inspection 1, then 3, then 7 days later */
+function dueNote(r,ok){if(!r.parts.length)return;const k=r.parts[0].kind;J.due=J.due||[];
+ if(r.from){const d=J.due.find(q=>q.k===r.from&&q.c===S.course);if(d){if(ok){d.step++;if(d.step>=3)J.due=J.due.filter(q=>q!==d);else d.day=addDays(today(),[1,3,7][d.step])}else{d.step=0;d.day=addDays(today(),1)}}return}
+ if(!ok&&!J.due.some(q=>q.k===k&&q.c===S.course)){J.due.push({k,c:S.course,day:addDays(today(),1),step:0});J.due=J.due.slice(-12)}}
 function renderLog(){$('log').innerHTML=S.log.length?S.log.slice(0,10).map(r=>`<li><b>${r.x.html}</b>${r.parts&&r.parts.length?r.parts.map(p=>RULES[p.rule][0]+' '+RULES[p.rule][1]).join(' + '):'✅ No mistake'}<small>${cfgText(r.x.Z,r.x.q)}</small></li>`).join(''):'<li class="empty">No rooms yet. Start inspecting!</li>'}
 
 /* ---------- overlays ---------- */
-const phone=()=>matchMedia('(max-width:700px)').matches;
+const phone=()=>matchMedia('(max-width:700px)').matches,small=()=>phone()||innerHeight<560;
 function ovShow(html){$('ovBox').innerHTML=html;$('ov').classList.remove('hidden');ovFit();$('ladder').inert=true;$('actRow').inert=true;$('rulePick').inert=true;pause()}
 function ovFit(){const bw=$('boardwrap');bw.style.minHeight=!$('ov').classList.contains('hidden')?Math.max($('board').offsetHeight,$('ovBox').offsetHeight+20)+'px':''}
 if(window.ResizeObserver)new ResizeObserver(ovFit).observe($('ovBox'));
@@ -771,58 +799,67 @@ function ovHide(){$('ov').classList.add('hidden');$('boardwrap').style.minHeight
 function curLevels(){return S.mode==='rush'||S.mode==='daily'?[]:levelsFor(S.mode,S.course)}
 function startLevel(idx){S.gen++;S.introOpen=false;S.playing=false;S.pauseAt=0;ovHide();const L=curLevels();
  if(S.mode==='rush'){S.def={id:'rush',title:'Inspector Rush',pool:RUSH_POOL[S.course]};S.queue=[]}
- else if(S.mode==='daily'){S.day=today();S.def={id:'daily',title:'Daily Inspection',kinds:ALLK};S.queue=dailyPlan(S.day,S.course)}
+ else if(S.mode==='daily'){S.day=today();S.def={id:'daily',title:'Daily Inspection',kinds:ALLK};S.queue=dailyPlan(S.day,S.course);
+  const due=dueNow();if(due){const b=comebackRoom(RUSH_POOL[S.course].filter(id=>sp(id).Z>2),{kind:due.k,id:''});if(b){b.from=due.k;S.queue.push(b)}}}
  else{S.lv=Math.max(0,Math.min(idx||0,L.length-1));S.def=L[S.lv];const list=S.def.sp||S.def.pool;
   const ids=S.def.pool?shuf(list).slice(0,S.def.n||list.length):S.def.n?shuf(list.map((s,i)=>i)).slice(0,S.def.n).sort((a,b)=>a-b).map(i=>list[i]):list.slice();
   S.queue=planLevel(S.def,ids,1+Math.floor(Math.random()*(ids.length-1)));
   ui.lv[S.mode]=S.lv;saveUI()}
- Object.assign(S,{score:0,combo:0,miss:0,made:0,qi:-1,backs:0,lives:S.mode==='stack'?LIVES:Infinity,x:null,room:null,phase:'',coreN:0,cleanRun:0,lastSec:-1,last:''});
+ $('hLife').parentElement.classList.remove('hot');Object.assign(S,{cfgN:0,cfgOk:0,score:0,combo:0,miss:0,made:0,qi:-1,backs:0,lives:S.mode==='stack'?LIVES:Infinity,x:null,room:null,phase:'',coreN:0,cleanRun:0,lastSec:-1,last:''});
  const first=S.queue[0];buildLadder(rowsFor([first?first.id:'Ne']));S.B=emptyBoard();draw();goal();$('rulePick').innerHTML='';setAct();hud();renderLv();video();
  $('modeTitle').textContent=MODES.find(m=>m.id===S.mode).title;
  msg(S.mode==='rush'?'Inspect as many rooms as you can in 90 seconds.':'Tap <b>Start</b> when you’re ready.');intro()}
-function intro(){S.introOpen=true;const d=S.def;let h;
- if(S.mode==='learn')h=`<p class="ovk">Lesson ${S.lv+1} of ${curLevels().length}${d.bonus?' · Bonus':''}</p><h3 id="ovT">${d.title}</h3><ul>${d.intro.map(p=>`<li>${p}</li>`).join('')}</ul>${mCard(d.method)}<p class="tip" style="text-align:center">Guests: ${S.queue.map(r=>r.x.html).join(', ')}. No timer.</p>`;
- else if(S.mode==='daily'){const d0=J.daily[S.day];h=`<p class="ovk">Test yourself · ${S.day}</p><h3 id="ovT">📅 Daily Inspection</h3><p style="text-align:center;font-weight:800">Today’s ${S.queue.length} rooms: ${S.queue.map(r=>r.x.html).join(', ')}</p><p>Everyone in CHEM ${S.course} gets the same rooms today, and one has <b>two</b> mistakes. No lives, no timer: find it, name it, fix it, write it.</p><p style="text-align:center">${streakNow()?`🔥 Streak: <b>${streakNow()}</b> day${streakNow()===1?'':'s'}`:'🔥 Play today to start a streak.'}${d0?` · today’s best ${d0}`:''}</p>`}
+function intro(){S.introOpen=true;const d=S.def,tail=S.mode==='learn'?mCard(d.method):'';let h;
+ if(S.mode==='learn')h=`<p class="ovk">Lesson ${S.lv+1} of ${curLevels().length}${d.bonus?' · Bonus':''}</p><h3 id="ovT">${d.title}</h3><ul>${d.intro.map(p=>`<li>${p}</li>`).join('')}</ul><p class="tip" style="text-align:center">Guests: ${S.queue.map(r=>r.x.html).join(', ')}. No timer.</p>`;
+ else if(S.mode==='daily'){const d0=J.daily[dk(S.day)],me=S.queue.find(r=>r.from);h=`<p class="ovk">Test yourself · ${S.day}</p><h3 id="ovT">📅 Daily Inspection</h3><p style="text-align:center;font-weight:800">Today’s ${DAILY_N} rooms: ${S.queue.filter(r=>!r.from).map(r=>r.x.html).join(', ')}${me?`<br>+ 🔁 ${me.x.html}: a kind of mistake you missed before`:''}</p><p>Everyone in CHEM ${S.course} gets the same ${DAILY_N} rooms today, and one has <b>two</b> mistakes. No lives, no timer: find it, name it, fix it, write it.</p><p style="text-align:center">${streakNow()?`🔥 Streak: <b>${streakNow()}</b> day${streakNow()===1?'':'s'}`:'🔥 Play today to start a streak.'}${d0?` · today’s best ${d0}`:''}</p>${weekDots()}`}
  else if(S.mode==='stack')h=`<p class="ovk">Level ${S.lv+1} of ${curLevels().length}${d.bonus?' · Bonus':''}</p><h3 id="ovT">${d.title}</h3><p style="text-align:center;font-weight:800">Inspect ${S.queue.length} rooms: ${S.queue.map(r=>r.x.html).join(', ')}</p><p>Most rooms have one mistake; at least one has none. Find it, name the rule, fix the room. ❤️ ${LIVES} lives: a wrong row or a wrong rule costs one (fixing is free).</p>`;
- else h=`<p class="ovk">Test yourself</p><h3 id="ovT">Inspector Rush</h3><p>⏱️ ${RUSH_SEC} seconds. Atoms and ions in a random mix, every kind of mistake, and some rooms with none. Find it and name the rule; Rush fixes the room for you.</p><p>Mistakes reset your combo. Best so far: <b>${J.rush}</b>.</p>`;
+ else h=`<p class="ovk">Test yourself</p><h3 id="ovT">Inspector Rush</h3><p>⏱️ ${RUSH_SEC} seconds. Atoms and ions in a random mix, every kind of mistake, and some rooms with none. Find it and name the rule; Rush fixes the room for you.</p><p>Mistakes reset your combo. Best so far in CHEM ${S.course}: <b>${J.rushB[S.course]||0}</b>.</p>`;
  let sc=!J.seen.lobby?'lobby':S.mode!=='rush'&&SCENE[d.id];if(sc&&J.seen[sc])sc='';S.scene=sc;
  h=(sc?ART('scene-'+sc,'scene'):S.mode==='learn'?ART(['hund','count','anion'].includes(d.id)?'por-dawn':'por-upton','por'):'')+h;
- ovShow(h+`<button type="button" class="dd-btn dd-wide" id="goBtn">Start →</button>`);$('goBtn').onclick=begin}
+ ovShow(h+`<button type="button" class="dd-btn dd-wide" id="goBtn">Start →</button>`+tail);$('goBtn').onclick=begin;if(S.booted)$('goBtn').focus({preventScroll:true})}
 function begin(){if(S.scene){J.seen[S.scene]=1;saveJ();S.scene=''}S.introOpen=false;ac();ovHide();S.playing=true;S.armAt=performance.now()+450;S.pauseAt=0;if(S.mode==='rush')S.rushEnd=performance.now()+RUSH_SEC*1000;S.t0=Date.now();nextRoom();goTop()}
 function stars(){return S.miss===0?3:S.miss<=2?2:1}
+/* what you practiced this level: each rule, first try, and the one to review */
+function learned(){const by={};S.log.slice(0,S.made).forEach(r=>(r.parts&&r.parts.length?r.parts.map(p=>p.rule):r.kind==='ok'?['ok']:[r.rule]).forEach(k=>{const v=by[k]=by[k]||[0,0];v[1]++;if(r.ok)v[0]++}));
+ const ks=Object.keys(by);if(!ks.length)return '';const nm=k=>RS_NAME[k][0]+' '+RS_NAME[k][1].replace(/ \(.*\)/,'');
+ const parts=ks.map(k=>`${nm(k)} <b>${by[k][0]}/${by[k][1]}</b>${medal(k)?' '+medal(k):''}`);if(S.cfgN)parts.push(`📝 Wrote it <b>${S.cfgOk}/${S.cfgN}</b>`);
+ const w=ks.filter(k=>k!=='ok'&&by[k][0]<by[k][1]).sort((a,b)=>by[a][0]/by[a][1]-by[b][0]/by[b][1])[0],L=w?LEARN.findIndex(l=>l.id===RS_NAME[w][2]):-1;S.revL=L;
+ return `<div class="learned"><b>What you practiced</b> <small>(first try)</small><div>${parts.join(' · ')}</div>${w?`<p>Review next: <b>${RS_NAME[w][1]}</b>.${L>=0&&!(S.mode==='learn'&&S.lv===L)?` <button type="button" class="dd-btn-quiet" id="revGo">Lesson ${L+1} →</button>`:''}</p>`:'<p>Every rule right on the first try. 🎉</p>'}</div>`}
+function learnedWire(){if($('revGo'))$('revGo').onclick=()=>goLesson(S.revL)}
 function win(){S.playing=false;S.phase='';setAct();const d=S.def,st=stars(),L=curLevels(),last=S.lv>=L.length-1;sfx('win');if(window.ddParty)try{ddParty.big()}catch(e){}confetti();
  if(S.mode==='daily'){const first=dailyDone();xp(first?25:5);badgeCheck();renderLv();buildModes();
-  ovShow(`${ART('por-pair-cheer','por')}<p class="ovk">Daily Inspection · ${S.day}</p><h3 id="ovT">📅 All ${S.queue.length} rooms inspected</h3><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><div class="big">${S.score}</div><p style="text-align:center">${S.miss?`${S.miss} mistake${S.miss>1?'s':''}. `:'No mistakes! '}🔥 Streak: <b>${J.streak}</b> day${J.streak===1?'':'s'}${first?'':' (already counted today)'}.</p><p style="text-align:center">New rooms tomorrow. Until then, try <b>Inspection Levels</b> or <b>Inspector Rush</b>.</p><button type="button" class="dd-btn dd-wide" id="again">↻ Play today’s rooms again</button>`);
-  $('again').onclick=()=>startLevel(0);$('again').focus({preventScroll:true});return}
+  ovShow(`${ART('por-pair-cheer','por')}<p class="ovk">Daily Inspection · ${S.day}</p><h3 id="ovT">📅 All ${S.queue.length} rooms inspected</h3><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><div class="big">${S.score}</div><p style="text-align:center">${S.miss?`${S.miss} mistake${S.miss>1?'s':''}. `:'No mistakes! '}🔥 Streak: <b>${J.streak}</b> day${J.streak===1?'':'s'}${first?'':' (already counted today)'}.${J.freeze?' 🛎️ Late checkout ready.':''}</p>${weekDots()}${learned()}<p style="text-align:center">New rooms tomorrow${(J.due||[]).some(q=>q.c===S.course)?', and the kinds of mistakes you missed come back':''}. Until then, try <b>Inspection Levels</b> or <b>Inspector Rush</b>.</p><div class="row2"><button type="button" class="dd-btn" id="copyRes">📋 Copy my result</button><button type="button" class="dd-btn-quiet" id="again">↻ Play again</button></div>`);
+  $('again').onclick=()=>startLevel(0);learnedWire();$('copyRes').onclick=()=>{const t=`🛎️ Hotel Inspector! Daily ${S.day} · CHEM ${S.course} · ${S.score} points · ${S.miss} mistake${S.miss===1?'':'s'} · 🔥 ${J.streak}-day streak`;try{navigator.clipboard.writeText(t).then(()=>toast('Copied: paste it for your class.'),()=>toast(t))}catch(e){toast(t)}};$('copyRes').focus({preventScroll:true});return}
  if(S.mode==='learn')J.learn[d.id]=1;else J.stack[d.id]=Math.max(J.stack[d.id]||0,st);xp(S.mode==='learn'?20:10*st);badgeCheck();
  if(!last){ui.lv[S.mode]=S.lv+1;saveUI()}renderLv();
  const grad=S.mode==='learn'&&last&&!J.seen.graduate;if(grad){J.seen.graduate=1;saveJ()}
- ovShow(`${grad?ART('scene-graduate','scene'):ART('por-pair-cheer','por')}<p class="ovk">${S.mode==='learn'?'Lesson done':'Floor inspected'}</p><h3 id="ovT">${d.title}</h3>${S.mode==='stack'?`<div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>`:''}<div class="big">${S.score}</div><p style="text-align:center">${S.miss?`${S.miss} mistake${S.miss>1?'s':''}. `:'No mistakes! '}${S.mode==='stack'&&st<3?'Clear it with 0 mistakes for ★★★.':''}</p>
+ ovShow(`${grad?ART('scene-graduate','scene'):ART('por-pair-cheer','por')}<p class="ovk">${S.mode==='learn'?'Lesson done':'Floor inspected'}</p><h3 id="ovT">${d.title}</h3>${S.mode==='stack'?`<div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>`:''}<div class="big">${S.score}</div><p style="text-align:center">${S.miss?`${S.miss} mistake${S.miss>1?'s':''}. `:'No mistakes! '}${S.mode==='stack'&&st<3?'Clear it with 0 mistakes for ★★★.':''}</p>${learned()}
  ${last?`<p style="text-align:center">${S.mode==='learn'?'🎓 You finished Inspector School! Try <b>Inspection Levels</b> next.':'🏨 That was the last level. Try <b>Inspector Rush</b>!'}</p>`:''}
  <div class="row2">${last?'':`<button type="button" class="dd-btn" id="nextLv">Next ${S.mode==='learn'?'lesson':'level'} →</button>`}<button type="button" class="${last?'dd-btn':'dd-btn-quiet'}" id="again">↻ Play again</button></div>`);
- if($('nextLv')){$('nextLv').onclick=()=>{startLevel(S.lv+1);goTop()};$('nextLv').focus({preventScroll:true})}$('again').onclick=()=>startLevel(S.lv)}
-function lose(){S.playing=false;S.lock=true;sfx('bad');
- ovShow(`${ART('por-upton-oops','por')}<p class="ovk">Out of lives</p><h3 id="ovT">${S.def.title}</h3><p>You inspected ${Math.max(0,S.qi)} of ${S.queue.length} rooms. Tip: tap <b>💡 Hint</b> when you’re not sure (it costs no lives), and read why each answer was wrong.</p><button type="button" class="dd-btn dd-wide" id="again">↻ Try again</button>`);
- $('again').onclick=()=>startLevel(S.lv);$('again').focus({preventScroll:true})}
-function endRush(){S.playing=false;S.lock=true;S.phase='';setAct();const best=S.score>J.rush;J.rush=Math.max(J.rush,S.score);xp(Math.min(30,Math.round(S.score/50)));badgeCheck();sfx('win');if(window.ddParty)try{ddParty.big()}catch(e){}confetti();
- ovShow(`${ART('por-pair-cheer','por')}<p class="ovk">Time!</p><h3 id="ovT">Inspector Rush</h3><div class="big">${S.score}</div><p style="text-align:center">${S.made} room${S.made===1?'':'s'} · ${S.miss} mistake${S.miss===1?'':'s'}${best?' · 🏆 New best!':` · Best ${J.rush}`}</p><button type="button" class="dd-btn dd-wide" id="again">↻ Play again</button>`);
- $('again').onclick=()=>startLevel(0);$('again').focus({preventScroll:true})}
+ if($('nextLv')){$('nextLv').onclick=()=>{startLevel(S.lv+1);goTop()};$('nextLv').focus({preventScroll:true})}$('again').onclick=()=>startLevel(S.lv);learnedWire()}
+function lose(){S.playing=false;S.lock=true;sfx('bad');const r=S.room,x=r.x;
+ ovShow(`${ART('por-upton-oops','por')}<p class="ovk">Out of lives</p><h3 id="ovT">${S.def.title}</h3><p class="learned"><b>That room:</b> ${r.kind==='ok'?`${x.html} had no mistake.`:r.parts.map(p=>p.why).join(' ')}<br><small>Right: ${x.html} = ${cfgText(x.Z,x.q)}</small></p><p>You inspected ${Math.max(0,S.qi)} of ${S.queue.length} rooms. Tip: tap <b>💡 Hint</b> when you’re not sure (it costs no lives), and read why each answer was wrong.</p>${learned()}<button type="button" class="dd-btn dd-wide" id="again">↻ Try again</button>`);
+ $('again').onclick=()=>startLevel(S.lv);learnedWire();$('again').focus({preventScroll:true})}
+function endRush(){S.playing=false;S.lock=true;S.phase='';setAct();const prev=J.rushB[S.course]||0,best=S.score>prev;J.rushB[S.course]=Math.max(prev,S.score);J.rush=Math.max(J.rush,S.score);xp(Math.min(30,Math.round(S.score/50)));badgeCheck();sfx('win');if(window.ddParty)try{ddParty.big()}catch(e){}confetti();
+ ovShow(`${ART('por-pair-cheer','por')}<p class="ovk">Time!</p><h3 id="ovT">Inspector Rush</h3><div class="big">${S.score}</div><p style="text-align:center">${S.made} room${S.made===1?'':'s'} · ${S.miss} mistake${S.miss===1?'':'s'}${best?' · 🏆 New best!':` · Best ${J.rushB[S.course]}`}</p>${learned()}<button type="button" class="dd-btn dd-wide" id="again">↻ Play again</button>`);
+ $('again').onclick=()=>startLevel(0);learnedWire();$('again').focus({preventScroll:true})}
 function hud(){const set=(id,v)=>{const e=$(id);if(e.textContent!==String(v)){e.textContent=v;const p=e.parentElement;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}};
  set('hScore',S.score);set('hCombo',S.combo);
  if(S.mode==='rush'){$('hLifeL').textContent='⏱️ Seconds';if(!S.playing)set('hLife',RUSH_SEC)}else{$('hLifeL').textContent='❤️ Lives';set('hLife',Number.isFinite(S.lives)?S.lives:'∞')}goal()}
 function renderLv(){const L=curLevels();
- if(S.mode==='daily'){$('lvRow').innerHTML=`<span class="tip" style="align-self:center">📅 ${today()} · CHEM ${S.course} · ${streakNow()?`🔥 ${streakNow()}-day streak`:'Start a streak today!'}${J.daily[today()]!==undefined?` · today’s best ${J.daily[today()]}`:''}</span>`;return}
- if(S.mode==='rush'){$('lvRow').innerHTML=`<span class="tip" style="align-self:center">⏱️ ${RUSH_SEC} seconds · best ${J.rush} · CHEM ${S.course} mix</span>`;return}
+ if(S.mode==='daily'){$('lvRow').innerHTML=`<span class="tip" style="align-self:center">📅 ${today()} · CHEM ${S.course} · ${streakNow()?`🔥 ${streakNow()}-day streak`:'Start a streak today!'}${J.daily[dk(today())]!==undefined?` · today’s best ${J.daily[dk(today())]}`:''}</span>`;return}
+ if(S.mode==='rush'){$('lvRow').innerHTML=`<span class="tip" style="align-self:center">⏱️ ${RUSH_SEC} seconds · best ${J.rushB[S.course]||0} · CHEM ${S.course} mix</span>`;return}
  $('lvRow').innerHTML=L.map((l,i)=>{const got=S.mode==='learn'?(J.learn[l.id]?'✓':''):(J.stack[l.id]?'★'.repeat(J.stack[l.id]):'');
   return `<button type="button" class="lv ${i===S.lv?'on':''} ${l.bonus?'bonus':''}" aria-pressed="${i===S.lv}" data-i="${i}" title="${esc(l.title)}" aria-label="${S.mode==='learn'?'Lesson':'Level'} ${i+1}: ${esc(l.title)}${got?' (done)':''}">${l.bonus?'🌗':i+1}<small>${got}</small></button>`}).join('');
- $('lvRow').querySelectorAll('.lv').forEach(b=>b.onclick=()=>startLevel(+b.dataset.i));
+ $('lvRow').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{if(leaveOK())startLevel(+b.dataset.i)});
  const on=$('lvRow').querySelector('.lv.on');if(on){const r=$('lvRow');r.scrollLeft=Math.max(0,on.offsetLeft-r.clientWidth/2)}}
 /* ---------- modes, course, panels ---------- */
+function leaveOK(){if(!(S.playing&&S.made>0))return true;if(leaveOK.t&&Date.now()-leaveOK.t<3500){leaveOK.t=0;return true}leaveOK.t=Date.now();toast('Tap again to leave this level.');return false}
 function goTop(){if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}
 function buildModes(){const fresh=!J.xp&&!J.rooms;$('modes').innerHTML=GROUPS.map(g=>[g,MODES.filter(m=>m.group===g)]).filter(([,ms])=>ms.length).map(([g,ms],gi)=>`<div class="dd-mgroup" style="--n:${ms.length}"><h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ms.map(m=>`<button type="button" class="mode ${m.id===S.mode?'on':''}" aria-pressed="${m.id===S.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic art"><img src="assets/mode-${m.id==='learn'?'school':m.id}.webp" alt="" onerror="this.parentNode.classList.remove('art');this.parentNode.textContent='${m.icon}'"></span><b>${m.title}${fresh&&m===MODES[0]?'<span class="dd-start">Start here</span>':''}</b><small>${m.id==='stack'?levelsFor('stack',S.course).length+' levels: atoms, ions, exceptions':m.id==='daily'?dailyShort():m.short}</small></button>`).join('')+'</div>').join('');
- $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;ui.mode=S.mode;saveUI();buildModes();startLevel(ui.lv[S.mode]||0);goTop()})}
+ $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{if(!leaveOK())return;S.mode=b.dataset.m;ui.mode=S.mode;saveUI();buildModes();startLevel(ui.lv[S.mode]||0);goTop()})}
 function buildCourses(){$('coursePick').innerHTML=COURSES.map(c=>`<button type="button" class="${c===S.course?'on':''}" aria-pressed="${c===S.course}" data-c="${c}">CHEM ${c}</button>`).join('');
- $('coursePick').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(S.course===b.dataset.c)return;S.course=b.dataset.c;ui.course=S.course;saveUI();buildCourses();buildModes();startLevel(S.mode==='rush'?0:Math.min(S.lv,curLevels().length-1))})}
+ $('coursePick').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(S.course===b.dataset.c||!leaveOK())return;S.course=b.dataset.c;ui.course=S.course;saveUI();buildCourses();buildModes();startLevel(S.mode==='rush'?0:Math.min(S.lv,curLevels().length-1))})}
 const mmss=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 function video(){const d=S.def||{},v=VIDEO_FOR[/Exception|Row|Cation|Anion|4s/.test(d.topic||'')?'cfg':'orb'];const src=`https://www.youtube.com/embed/${v[0]}?start=${v[1]}&rel=0`;
  $('vidCard').innerHTML=`<small>🎯 Matched to this level</small><b>${esc(v[2])}</b><div class="tip">Starts at ${mmss(v[1])}</div>`;
@@ -836,15 +873,15 @@ function renderRef(){const M=id=>mCard(id).replace('How we do it in class: ','')
  <div class="refcard"><b>➖ Ions</b><div>Cations lose from the highest n first: 4s leave first!</div></div>
  <div class="refcard"><b>🌗 Exceptions</b><div>Cr, Mo: s${SUP(1)}d${SUP(5)}. Cu, Ag, Au: s${SUP(1)}d${SUP(10)}.</div></div>
  <p class="tip"><b>Dr. Dan’s class methods</b></p>${['econf.config','econf.orbitalDiagram','econf.ions','econf.exceptions','econf.valence'].map(M).join('')}`}
-$('okBtn').onclick=roomRight;$('hintBtn').onclick=hint;$('nextBtn').onclick=()=>{if(S.phase==='done')nextRoom()};
+$('okBtn').onclick=roomRight;$('hintBtn').onclick=hint;$('nextBtn').onclick=()=>{if(S.phase==='done'&&performance.now()>=S.armAt)nextRoom()};
 $('sndBtn').setAttribute('aria-pressed',SND);$('sndBtn').textContent=SND?'🔊 Sound':'🔇 Sound';
 $('sndBtn').onclick=()=>{SND=!SND;ui.snd=SND;saveUI();$('sndBtn').setAttribute('aria-pressed',SND);$('sndBtn').textContent=SND?'🔊 Sound':'🔇 Sound'};
-{let armed=0;$('resetBtn').onclick=()=>{if(!armed){$('resetBtn').textContent='Tap again to confirm';armed=setTimeout(()=>{armed=0;$('resetBtn').textContent='Reset progress'},4000);return}clearTimeout(armed);armed=0;J=jBlank();saveJ();$('resetBtn').textContent='Reset progress';renderJ();renderLv();buildModes()}}
+{let armed=0;$('resetBtn').onclick=()=>{if(!armed){$('resetBtn').textContent='Tap again to confirm';armed=setTimeout(()=>{armed=0;$('resetBtn').textContent='Reset progress'},4000);return}clearTimeout(armed);armed=0;J=jBlank();saveJ();ui.lv={};saveUI();$('resetBtn').textContent='Reset progress';renderJ();renderWeak();renderLv();buildModes()}}
 if(!matchMedia('(max-width:1000px)').matches){$('journey').open=true;$('refPanel').open=true}
 /* keyboard: rows (find) and boxes (fix) are buttons (Tab, Enter). 1–6 pick a rule, R = room is right, H = hint, S = show me the fix, N = next room */
-document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(t)||e.target.isContentEditable)return;
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||document.querySelector('.ddtour-hi'))return;const t=e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(t)||e.target.isContentEditable)return;
  const k0=e.key.toLowerCase();if(k0==='p'&&!e.shiftKey){e.preventDefault();ptToggle();return}if(k0==='escape'&&!$('ptPanel').hidden){ptToggle(false);return}
- if(!ovClosed())return;const k=e.key.toLowerCase();
+ if(k0==='escape'&&$('backBtn')&&!ovClosed()){ovHide();return}if(!ovClosed())return;const k=e.key.toLowerCase();
  if(S.phase==='rule'&&/^[1-6]$/.test(k)){const b=$('rulePick').querySelectorAll('.pick')[+k-1];if(b){e.preventDefault();pickRule(b)}}
  else if(S.phase==='quiz'&&/^[1-4]$/.test(k)){const b=$('rulePick').querySelectorAll('.pick')[+k-1];if(b){e.preventDefault();b.click()}}
  else if(S.phase==='find'&&k==='r')roomRight();else if(S.phase==='find'&&k==='h')hint();else if(S.phase==='fix'&&k==='s')showMe();else if(S.phase==='done'&&k==='n')nextRoom()});
@@ -862,9 +899,9 @@ function buildPT(){let h='';for(let r=1;r<=7;r++)h+=`<span class="pl" style="gri
  $('ptGrid').innerHTML=h;$('ptGrid').querySelectorAll('.pe').forEach(b=>b.addEventListener('click',()=>ptPick(+b.dataset.z)))}
 function ptPick(z){const s=PT_SYM[z-1],f=ptInfo(z);$('ptGrid').querySelectorAll('.pe.pick').forEach(e=>e.classList.remove('pick'));const e=$('ptGrid').querySelector(`[data-z="${z}"]`);if(e)e.classList.add('pick');
  $('ptInfo').innerHTML=`<b>${s}</b>: atomic number <b>${z}</b>, so a neutral atom has ${z} electrons. Period ${f.n}, <b>${f.b} block</b>: its last electrons go into <b>${f.sub}</b>${f.b==='d'?' (n − 1)':f.b==='f'?' (n − 2)':''}.${f.ng?` A noble gas: [${s}] is the core for the next row.`:''}`}
-function ptMark(){if($('ptPanel').hidden)return;$('ptGrid').querySelectorAll('.pe.me').forEach(e=>e.classList.remove('me'));const x=S.x;if(x){const e=$('ptGrid').querySelector(`[data-z="${x.Z}"]`);if(e)e.classList.add('me')}}
+function ptMark(){if($('ptPanel').hidden)return;$('ptGrid').querySelectorAll('.pe').forEach(e=>e.classList.toggle('got',!!(J.gz||{})[e.dataset.z]));$('ptGrid').querySelectorAll('.pe.me').forEach(e=>e.classList.remove('me'));const x=S.x;if(x){const e=$('ptGrid').querySelector(`[data-z="${x.Z}"]`);if(e)e.classList.add('me')}}
 function ptToggle(open){const p=$('ptPanel');open=open===undefined?p.hidden:open;if(open&&!$('ptGrid').innerHTML)buildPT();p.hidden=!open;$('ptBtn').setAttribute('aria-expanded',open);
- if(open){ptMark();const x=S.x;$('ptInfo').innerHTML=x?`The gold box is this guest’s element, <b>${PT_SYM[x.Z-1]}</b>. Tap any element to see its block.`:'Tap an element to see its block and the subshell its last electrons go into.';if(window.ddView)try{ddView.reveal(p,{block:'nearest',margin:84})}catch(e){}}
+ if(open){ptMark();const x=S.x;$('ptInfo').innerHTML=x?`The gold box is this guest’s element, <b>${PT_SYM[x.Z-1]}</b>. Tap any element to see its block.`:'Tap an element to see its block and the subshell its last electrons go into.';if(Object.keys(J.gz||{}).length)$('ptInfo').innerHTML+=' ✓ = in your guest book (inspected with no mistakes).';const me=$('ptGrid').querySelector('.pe.me');if(me&&p.scrollWidth>p.clientWidth)p.scrollLeft=Math.max(0,me.offsetLeft-p.clientWidth/2);if(window.ddView)try{ddView.reveal(p,{block:'nearest',margin:84})}catch(e){}}
  else $('ptBtn').focus({preventScroll:true})}
 $('ptBtn').onclick=()=>ptToggle();$('ptClose').onclick=()=>ptToggle(false);
 /* Self-audit: run audit() in the browser console. Plans every level 30 times and checks each room with the inspector's own rules. */
@@ -873,6 +910,7 @@ function audit(){const bad=[];for(const c of COURSES)for(const m of['learn','sta
  return bad.length?[...new Set(bad)]:'OK'}
 buildCourses();buildModes();renderJ();renderWeak();renderLog();renderRef();
 {const L=curLevels(),pl=parseInt(params.get('level'),10);startLevel(pl>0?Math.min(pl,L.length||1)-1:(ui.lv[S.mode]||0))}
+S.booted=1;S.vd=today();
 requestAnimationFrame(loop);
 addEventListener('load',()=>{renderRef();if(S.introOpen&&!ovClosed()&&!S.playing)intro()});
 if(window.ddTour)ddTour.init({id:'electronstacker',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!J.xp&&!J.rooms&&!params.get('mode')});
