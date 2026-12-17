@@ -10,12 +10,15 @@
    8. levels: every species parses, fits its level's rows, and no level uses an exception the class does not teach
    9. Hotel Inspector rooms: every kind of planted mistake, for every guest in play, breaks exactly its one rule (faults(), an
       independent check), the fixed room is the right diagram, the mistake sits in rows on screen (never the core), and every
-      level and lesson can plan its rooms; hand-made rooms show what each kind looks like */
+      level and lesson can plan its rooms; hand-made rooms show what each kind looks like
+  10. fix it: every planted room can be fixed by taps; other right diagrams count; v2 saves its own journey
+  11. two-mistake rooms (two rules, disjoint rows, each part fixable alone), comeback rooms, Daily Inspection
+      (same rooms per day and course), unpaired electrons hand-checked */
 const fs = require('fs'), path = require('path');
 const file = process.argv[2] || path.join(__dirname, '..', 'index.html');
 const src = fs.readFileSync(file, 'utf8');
 const core = src.split('/*CORE-START*/')[1].split('/*CORE-END*/')[0];
-const K = new Function(core + '\nreturn {ORD,EXC,neutralCfg,ionCfg,cfgText,SUBS,SUB,sp,autoCore,shortC,fullC,plain,emptyBoard,counts,fillCounts,unpaired,total,nextAdd,removeFrom,place,takeOut,judgeAdd,judgeRemove,hintAdd,hintRemove,setup,rowsFor,configQ,coreQ,LEARN,STACK,RUSH_POOL,levelsFor,CLASS_EXC,NOT_PLAYED,coreRows,cnt,makeRoom,planRooms,faults,KIND_RULE,ALLK,RULES,ionCfg,tapFix,isFixed,copyB,BOX_NEXT};')();
+const K = new Function(core + '\nreturn {ORD,EXC,neutralCfg,ionCfg,cfgText,SUBS,SUB,sp,autoCore,shortC,fullC,plain,emptyBoard,counts,fillCounts,unpaired,total,nextAdd,removeFrom,place,takeOut,judgeAdd,judgeRemove,hintAdd,hintRemove,setup,rowsFor,configQ,coreQ,LEARN,STACK,RUSH_POOL,levelsFor,CLASS_EXC,NOT_PLAYED,coreRows,cnt,makeRoom,planRooms,faults,KIND_RULE,ALLK,RULES,ionCfg,tapFix,isFixed,copyB,BOX_NEXT,makeDouble,comebackRoom,unpairedOf,magQ,seeded,planLevel,dailyPlan,STACK,LEARN,RUSH_POOL,levelsFor,DAILY_N};')();
 let fails = 0, n = 0; const bad = m => { fails++; if (fails < 60) console.log('  ✗ ' + m); };
 const ok = (c, m) => { n++; if (!c) bad(m); };
 
@@ -277,6 +280,46 @@ console.log(`   ${fixedRooms} rooms fixed by taps (${(tapsAll / fixedRooms).toFi
 /* progress from v1 (same level ids) must not show on v2 levels: a separate saved journey */
 { const html = src; ok(/const JK2=JK\+'2'/.test(html) && /localStorage\.setItem\(JK2,/.test(html) && !/localStorage\.setItem\(JK,/.test(html), 'v2 saves its journey under its own key');
   ok(/J\.xp=o\.xp\|\|0;J\.seen=o\.seen\|\|\{\}/.test(html), 'only XP and seen cutscenes come over from v1'); }
+
+console.log('11. Two-mistake rooms, comeback rooms, Daily Inspection, unpaired electrons');
+{ let dbl = 0, seen = {};
+  for (const id of ALL) { const R = K.rowsFor([id]), x = K.sp(id);
+    for (let t = 0; t < 8; t++) { const r = K.makeDouble(id, R); if (!r) break; dbl++;
+      const [a, b] = r.parts; seen[a.rule + '+' + b.rule] = 1;
+      ok(a.rule !== b.rule, `${id} double: two different rules`);
+      ok(K.faults(r.B, x).slice().sort().join() === [a.rule, b.rule].sort().join(), `${id} double: faults are not the two rules`);
+      ok(!a.rows.some(k => b.rows.includes(k)), `${id} double: parts share a row`);
+      for (const [p, q] of [[a, b], [b, a]]) { const C = K.copyB(r.B); p.rows.forEach(k => C[k] = r.fix[k].map(v => v.slice()));
+        ok(K.faults(C, x).join() === q.rule, `${id} double: fixing ${p.rule} first does not leave just ${q.rule}`);
+        q.rows.forEach(k => C[k] = r.fix[k].map(v => v.slice())); ok(K.isFixed(C, x), `${id} double: fixing both is not fixed`); }
+      [...a.rows, ...b.rows].forEach(k => ok(K.SUB[k].i >= R.min && K.SUB[k].i <= R.max, `${id} double: row off screen`)); } }
+  console.log(`   ${dbl} two-mistake rooms, ${Object.keys(seen).length} rule pairs`);
+  ok(dbl > 100, 'too few two-mistake rooms can be made');
+  /* every level that asks for two-mistake rooms gets them */
+  for (const course of ['3A', '1A']) for (const mode of ['learn', 'stack']) for (const L of K.levelsFor(mode, course)) if (L.double) {
+    let got = 0; for (let t = 0; t < 30; t++) { const list = L.sp || L.pool, ids = L.pool ? list.slice(0, L.n) : list.slice(0, L.n || list.length);
+      const q = K.planLevel(L, ids, 1); got += q.filter(r => r.kind === 'double').length;
+      ok(q[1].kind === 'ok', `${L.id}: the right room was replaced`); }
+    ok(got >= 30 * L.double * 0.9, `${L.id}: only ${got} two-mistake rooms in 30 plans (wants ${L.double} each)`); }
+  /* comeback: same kind, a valid room */
+  for (const L of [...K.LEARN, ...K.STACK]) { const list = L.sp || L.pool;
+    for (const r of K.planRooms(list.slice(0, 6), L.kinds, 0)) { if (r.kind === 'ok') continue; const b = K.comebackRoom(list, r);
+      ok(b && b.kind === r.kind && b.again, `${L.id}: no comeback room for ${r.kind}`); if (b) ok(K.faults(b.B, b.x).join() === b.rule, `${L.id}: comeback room breaks the wrong rule`); } }
+  /* Daily Inspection: the same rooms for the same day and course, different on another day, one right room, one two-mistake room */
+  for (const course of ['3A', '1A']) for (const day of ['2027-01-20', '2027-02-14', '2027-03-03']) {
+    const a = K.dailyPlan(day, course), b = K.dailyPlan(day, course), c2 = K.dailyPlan('2027-04-01', course);
+    ok(a.length === K.DAILY_N, `daily ${day}: ${a.length} rooms`);
+    ok(JSON.stringify(a.map(r => [r.id, r.kind, r.B])) === JSON.stringify(b.map(r => [r.id, r.kind, r.B])), `daily ${day} ${course}: not the same twice`);
+    ok(a.map(r => r.id).join() !== c2.map(r => r.id).join(), `daily ${day}: same guests as another day`);
+    ok(a.filter(r => r.kind === 'ok').length === 1, `daily ${day}: right rooms ${a.filter(r => r.kind === 'ok').length}`);
+    ok(a.some(r => r.kind === 'double'), `daily ${day} ${course}: no two-mistake room`);
+    a.forEach(r => ok(K.RUSH_POOL[course].includes(r.id), `daily ${day}: ${r.id} not in CHEM ${course}`)); }
+  /* unpaired electrons, hand-checked */
+  const U = { H: 1, He: 0, C: 2, N: 3, O: 2, Ne: 0, Fe: 4, 'Fe2+': 4, 'Fe3+': 5, Cr: 6, Cu: 1, 'Cu+': 0, 'Cu2+': 1, Mn: 5, 'Zn2+': 0, 'O2-': 0, Ni: 2, 'Co2+': 3, Ti: 2, 'Ti2+': 2, Ag: 1, Mo: 6 };
+  for (const id in U) ok(K.unpairedOf(K.sp(id)) === U[id], `${id}: ${K.unpairedOf(K.sp(id))} unpaired, should be ${U[id]}`);
+  for (const id of ALL) { const m = K.magQ(K.sp(id)); ok(m.opts.length === 4 && new Set(m.opts).size === 4 && m.opts[0] === m.ans, `${id}: magnetism choices`);
+    ok(m.opts.slice(1).every(o => m.whyNot[o]), `${id}: a wrong unpaired choice has no reason`); ok(/paramagnetic|diamagnetic/.test(m.ans), `${id}: no magnetism word`);
+    ok((m.n === 0) === /diamagnetic/.test(m.ans), `${id}: magnetism word is wrong`); } }
 
 console.log(fails ? `\n${fails} problem(s) in ${n} checks` : `\nAll ${n} checks pass.`);
 process.exit(fails ? 1 : 0);
