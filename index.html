@@ -88,6 +88,17 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .lv small{font-size:10.5px;color:#c9962b;letter-spacing:-.5px;min-height:11px}
 .lv.on{background:#263840;color:#fff;border-color:#263840}.lv.on small{color:#f7c968}.lv.bonus{border-style:dashed;border-color:#c9a2e8}
 .hud{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin:8px 0 8px}
+.ptbtn{background:#eef0ff;border:2px solid #c9cdf7;font-family:inherit;color:inherit;cursor:pointer}.ptbtn[aria-expanded=true]{background:#4a55d4;border-color:#4a55d4}.ptbtn[aria-expanded=true] small{color:#fff}
+.ptpanel{background:#fff;border:2px solid #d9def7;border-radius:16px;padding:10px 12px;margin:0 0 10px}.ptpanel[hidden]{display:none}
+.pthead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:16px}
+.pt{display:grid;grid-template-columns:14px repeat(18,minmax(0,1fr));gap:2px;max-width:760px;margin:0 auto}
+.pt .pe{border:0;border-radius:4px;padding:0;min-height:30px;font:inherit;font-weight:800;font-size:clamp(9.5px,2.6vw,15px);line-height:1.05;cursor:pointer;color:#1d2a35;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pt .pe .z{font-size:clamp(7px,1.7vw,10px);font-weight:700;color:#4c5a65}
+.pe.s,.k.s{background:#ffd9df}.pe.p,.k.p{background:#fff0b8}.pe.d,.k.d{background:#cfe6ff}.pe.f,.k.f{background:#d6f2dc}
+.pe.ng,.k.ng{outline:2px dashed #6b5fb5;outline-offset:-2px}.pe.me{box-shadow:0 0 0 3px #f0b429;position:relative;z-index:1}.pe.pick{box-shadow:0 0 0 3px #4a55d4;position:relative;z-index:2}
+.pt .pl{font-size:10px;font-weight:800;color:#6b7783;display:flex;align-items:center;justify-content:center}
+.ptinfo{margin:8px 0 4px;font-size:14.5px;min-height:2.6em}.ptkey{display:flex;flex-wrap:wrap;gap:6px;margin:0;font-size:12px}.ptkey .k{padding:2px 8px;border-radius:8px}
+@media(max-width:420px){.pt .pe .z{display:none}.pt .pe{min-height:26px}.pt{gap:1.5px;grid-template-columns:10px repeat(18,minmax(0,1fr))}.pt .pl{font-size:9px}}
 .goal{flex:1 1 230px;display:flex;align-items:center;gap:8px;background:#f2f8ff;border:2px solid #cfe2f3;border-radius:14px;padding:6px 12px;font-weight:800;font-size:15px;min-height:52px;line-height:1.25}
 .goal .gp{margin-left:auto;background:#fff;border-radius:999px;padding:2px 10px;border:1px solid #cfe2f3;white-space:nowrap}
 .goal .big{font-size:22px;font-weight:900}
@@ -187,13 +198,14 @@ button.bx{font-family:inherit;color:inherit;cursor:pointer}.fixrow{cursor:defaul
  <li>Count the electrons: the gray noble-gas core counts too. Cations lose electrons, anions gain them.</li>
  <li>Transition-metal cations: <b>4s leave first!</b> Bonus levels: Cr and Cu keep only one electron in 4s.</li>
  <li>No mistake? Tap <b>✅ Room is right</b>. Fixing: a tap changes a box empty → ↑ → ↑↓ → empty. Inspector Rush fixes rooms for you.</li>
- <li><b>💡 Hint</b> shows where to look, and <b>💡 Show me</b> shows the fix, but the room scores less. Keys: 1–6 pick a rule, R = room is right, H = hint, S = show me, N = next.</li></ul></details></div>
+ <li><b>💡 Hint</b> shows where to look, and <b>💡 Show me</b> shows the fix, but the room scores less. Keys: 1–6 pick a rule, R = room is right, H = hint, S = show me, N = next, P = periodic table.</li></ul></details></div>
 <nav class="modes dd-modes-wide" id="modes" aria-label="Choose a mode"></nav>
 <div class="main">
 <section class="card" id="practice">
  <div class="toprow"><h2 id="modeTitle">Inspector School</h2></div>
  <div class="lvrow" id="lvRow" role="group" aria-label="Levels"></div>
- <div class="hud" id="hud"><span class="stat s1"><b id="hScore">0</b><small>⭐ Score</small></span><span class="stat s2"><b id="hCombo">0</b><small>🔥 Combo</small></span><span class="stat s3"><b id="hLife">∞</b><small id="hLifeL">❤️ Lives</small></span><div class="goal" id="goal"></div></div>
+ <div class="hud" id="hud"><span class="stat s1"><b id="hScore">0</b><small>⭐ Score</small></span><span class="stat s2"><b id="hCombo">0</b><small>🔥 Combo</small></span><span class="stat s3"><b id="hLife">∞</b><small id="hLifeL">❤️ Lives</small></span><button type="button" class="stat s4 ptbtn" id="ptBtn" aria-expanded="false" aria-controls="ptPanel"><b aria-hidden="true">🧪</b><small>Table</small></button><div class="goal" id="goal"></div></div>
+ <div class="ptpanel" id="ptPanel" hidden role="region" aria-label="Periodic table"><div class="pthead"><b>🧪 Periodic table</b><button type="button" class="dd-btn-quiet" id="ptClose">Close ✕</button></div><div class="pt" id="ptGrid"></div><p class="ptinfo" id="ptInfo" role="status">Tap an element to see its block and the subshell its last electrons go into.</p><p class="ptkey"><span class="k s">s block</span><span class="k p">p block</span><span class="k d">d block (n − 1)</span><span class="k f">f block (n − 2)</span><span class="k ng">noble gas = a core like [Ar]</span></p></div>
  <div class="play">
   <div class="boardcol">
    <div class="boardwrap" id="boardwrap"><div id="board"><div id="ladder" role="group" aria-label="The guest’s orbital diagram, highest energy at the top. Tap the row with the mistake."></div></div>
@@ -494,6 +506,7 @@ const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in orde
  ['#actRow','No mistake? Tap ✅ Room is right. 💡 Hint shows where to look, but the room scores less.'],
  ['#msg','Then pick the rule it breaks and fix the room: tap a box to change it (empty → ↑ → ↑↓). Every answer says why. Tap 📘 to see how we do it in class.'],
  ['#hud','Your score, combo and lives (time in Inspector Rush).'],
+ ['#ptBtn','🧪 Table opens a periodic table any time: blocks are colored, and the gold box is the guest’s element. Tap an element to see its block.'],
  ['#refPanel','Reference: the filling order, the rules and Dr. Dan’s method cards.'],['#journey','Your XP, level and badges.']];
 const LIVES=5;
 
@@ -649,7 +662,7 @@ function rushRoom(){for(let t=0;t<60;t++){const id=pickR(S.def.pool);if(id===S.l
 function nextRoom(){if(!S.playing)return;S.lock=false;
  if(S.mode==='rush')return startRoom(rushRoom());
  S.qi++;if(S.qi>=S.queue.length)return win();startRoom(S.queue[S.qi])}
-function goal(){const x=S.x;if(!x){const d=S.def;$('goal').innerHTML=d?`<span class="big">${S.mode==='rush'?'⏱️':S.mode==='learn'?'🎓':d.bonus?'🌗':'🛎️'}</span><span>${S.mode==='rush'?'Inspector Rush':(S.mode==='learn'?'Lesson ':'Level ')+(S.lv+1)+': '+d.title}<br><small>Tap Start</small></span>`:'';return}
+function goal(){ptMark();const x=S.x;if(!x){const d=S.def;$('goal').innerHTML=d?`<span class="big">${S.mode==='rush'?'⏱️':S.mode==='learn'?'🎓':d.bonus?'🌗':'🛎️'}</span><span>${S.mode==='rush'?'Inspector Rush':(S.mode==='learn'?'Lesson ':'Level ')+(S.lv+1)+': '+d.title}<br><small>Tap Start</small></span>`:'';return}
  const what=x.q?`${x.Z} ${x.q>0?'−':'+'} ${Math.abs(x.q)} = ${x.e} electrons`:`${x.e} electron${x.e===1?'':'s'}`;
  $('goal').innerHTML=`<span class="big">${x.html}</span><span>${cap1(x.name)}<br><small>${what}</small></span><span class="gp">${S.mode==='rush'?'✔ '+S.made:'Room '+(S.qi+1)+' / '+S.queue.length}</span>`}
 function renderLog(){$('log').innerHTML=S.log.length?S.log.slice(0,10).map(r=>`<li><b>${r.x.html}</b>${r.rule?RULES[r.rule][0]+' '+RULES[r.rule][1]:'✅ No mistake'}<small>${cfgText(r.x.Z,r.x.q)}</small></li>`).join(''):'<li class="empty">No rooms yet. Start inspecting!</li>'}
@@ -731,9 +744,29 @@ $('sndBtn').onclick=()=>{SND=!SND;ui.snd=SND;saveUI();$('sndBtn').setAttribute('
 if(!matchMedia('(max-width:1000px)').matches){$('journey').open=true;$('refPanel').open=true}
 /* keyboard: rows (find) and boxes (fix) are buttons (Tab, Enter). 1–6 pick a rule, R = room is right, H = hint, S = show me the fix, N = next room */
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(t)||e.target.isContentEditable)return;
+ const k0=e.key.toLowerCase();if(k0==='p'){e.preventDefault();ptToggle();return}if(k0==='escape'&&!$('ptPanel').hidden){ptToggle(false);return}
  if(!ovClosed())return;const k=e.key.toLowerCase();
  if(S.phase==='rule'&&/^[1-6]$/.test(k)){const b=$('rulePick').querySelectorAll('.pick')[+k-1];if(b){e.preventDefault();pickRule(b)}}
  else if(S.phase==='find'&&k==='r')roomRight();else if(S.phase==='find'&&k==='h')hint();else if(S.phase==='fix'&&k==='s')showMe();else if(S.phase==='done'&&k==='n')nextRoom()});
+/* ---------- 🧪 easy-access periodic table: blocks colored, the guest's element outlined, tap for its block ----------
+   Layout as in the Final Boss data sheet (La, Ac in group 3; Ce–Lu and Th–Lr in the f rows). Shows no configurations,
+   so it helps the way a class periodic table does without giving the answer away. */
+const PT_SYM='H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' ');
+function ptPos(z){if(z===1)return[1,1];if(z===2)return[1,18];if(z<=10)return[2,z<=4?z-2:z+8];if(z<=18)return[3,z<=12?z-10:z];if(z<=36)return[4,z-18];if(z<=54)return[5,z-36];
+ if(z<=56)return[6,z-54];if(z===57)return[6,3];if(z<=71)return[9,z-54];if(z<=86)return[6,z-68];if(z<=88)return[7,z-86];if(z===89)return[7,3];if(z<=103)return[10,z-86];return[7,z-100]}
+function ptInfo(z){const [r,c]=ptPos(z),n=r>8?r-3:r,b=r>8?'f':(c<=2||z===2)?'s':c>=13?'p':'d',sub=b==='s'?n+'s':b==='p'?n+'p':b==='d'?(n-1)+'d':(n-2)+'f';
+ return{n,b,sub,ng:[2,10,18,36,54,86,118].includes(z)}}
+function buildPT(){let h='';for(let r=1;r<=7;r++)h+=`<span class="pl" style="grid-row:${r};grid-column:1">${r}</span>`;
+ h+=`<span class="pl" style="grid-row:8;grid-column:1;height:6px"></span>`;
+ PT_SYM.forEach((s,i)=>{const z=i+1,[r,c]=ptPos(z),f=ptInfo(z);h+=`<button type="button" class="pe ${f.b}${f.ng?' ng':''}" data-z="${z}" style="grid-row:${r};grid-column:${c+1}" aria-label="${s}, atomic number ${z}"><span class="z">${z}</span>${s}</button>`});
+ $('ptGrid').innerHTML=h;$('ptGrid').querySelectorAll('.pe').forEach(b=>b.addEventListener('click',()=>ptPick(+b.dataset.z)))}
+function ptPick(z){const s=PT_SYM[z-1],f=ptInfo(z);$('ptGrid').querySelectorAll('.pe.pick').forEach(e=>e.classList.remove('pick'));const e=$('ptGrid').querySelector(`[data-z="${z}"]`);if(e)e.classList.add('pick');
+ $('ptInfo').innerHTML=`<b>${s}</b>: atomic number <b>${z}</b>, so a neutral atom has ${z} electrons. Period ${f.n}, <b>${f.b} block</b>: its last electrons go into <b>${f.sub}</b>${f.b==='d'?' (n − 1)':f.b==='f'?' (n − 2)':''}.${f.ng?` A noble gas: [${s}] is the core for the next row.`:''}`}
+function ptMark(){if($('ptPanel').hidden)return;$('ptGrid').querySelectorAll('.pe.me').forEach(e=>e.classList.remove('me'));const x=S.x;if(x){const e=$('ptGrid').querySelector(`[data-z="${x.Z}"]`);if(e)e.classList.add('me')}}
+function ptToggle(open){const p=$('ptPanel');open=open===undefined?p.hidden:open;if(open&&!$('ptGrid').innerHTML)buildPT();p.hidden=!open;$('ptBtn').setAttribute('aria-expanded',open);
+ if(open){ptMark();const x=S.x;$('ptInfo').innerHTML=x?`The gold box is this guest’s element, <b>${PT_SYM[x.Z-1]}</b>. Tap any element to see its block.`:'Tap an element to see its block and the subshell its last electrons go into.';if(window.ddView)try{ddView.reveal(p,{block:'nearest',margin:84})}catch(e){}}
+ else $('ptBtn').focus({preventScroll:true})}
+$('ptBtn').onclick=()=>ptToggle();$('ptClose').onclick=()=>ptToggle(false);
 /* Self-audit: run audit() in the browser console. Plans every level 30 times and checks each room with the inspector's own rules. */
 function audit(){const bad=[];for(const c of COURSES)for(const m of['learn','stack'])for(const l of levelsFor(m,c))for(let t=0;t<30;t++){const list=l.sp||l.pool;
   for(const r of planRooms(list,l.kinds,0)){const f=faults(r.B,r.x);if(f.join()!==(r.rule||''))bad.push(`${l.id} ${r.id} ${r.kind}: ${f}`);if(faults(r.fix,r.x).length)bad.push(`${l.id} ${r.id}: fix breaks a rule`)}}

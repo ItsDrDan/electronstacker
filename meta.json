@@ -25,7 +25,7 @@
     "4s before 3d",
     "exceptions"
   ],
-  "version": "2.1",
+  "version": "2.2",
   "status": "working",
   "provides": [
     {
@@ -42,6 +42,11 @@
       "what": "Pick-the-configuration questions: configQ(id) gives the noble-gas configuration of an atom or ion (Z ≤ 54) with 3 wrong choices that are real mistakes, each with its reason and slip code (4s leave first, exceptions, 4s before 3d, skipped 3d, neutral instead of ion, gained instead of lost, wrong core, superscripts that don't add up); coreQ(id) asks for the noble-gas core",
       "where": "index.html (CORE block: configQ, coreQ, shortC, fullC)",
       "use": "Load the CORE block and call configQ('Fe2+'); it returns {prompt, answer, options, whyNot, slip, hint, why} in the template's multiple-choice shape (also used for Present to class)"
+    },
+    {
+      "what": "Easy-access periodic table panel: all 118 elements fit a phone with no swiping, colored by s/p/d/f block, noble-gas cores dashed, current element outlined in gold; tap an element for its period, block and the subshell its last electrons go into (no configurations, so no answers given away)",
+      "where": "electronstacker/index.html (PT_SYM, ptPos, ptInfo, buildPT, ptToggle; .ptpanel/.pt/.pe CSS; #ptBtn in the hud)",
+      "use": "Copy into any electron or periodic-table game that needs a quick table beside the question; call ptMark() when the current element changes"
     }
   ]
 }
