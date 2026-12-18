@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- ============================================================================
  HOTEL INSPECTOR!  ·  ItsDrDan  ·  CHEM 1A • 3A  ·  electron configuration puzzle game (original design)
  (repo and links keep the old name: electronstacker. v1 was the falling-electron game "Electron Stacker!")
@@ -31,12 +31,12 @@
 <style>
 :root{--ink:#22313b;--muted:#5c6a75;--line:#e4dfd3;--card:#fffefa;--blue:#4a9fd6;--bx:40px}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.45;min-height:100vh;
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.45;min-height:100vh;min-height:100dvh;
  background:radial-gradient(circle at 8% -5%,#dff0ff 0,transparent 38%),radial-gradient(circle at 95% 5%,#ffe6df 0,transparent 34%),linear-gradient(120deg,#f3faff,#fffaf2 50%,#fff3f1);background-attachment:fixed}
 button,input,select{font:inherit;color:inherit}.hidden{display:none!important}
 html{touch-action:manipulation}body *{touch-action:manipulation}/* every element: a 2nd quick tap after the board redraws must not zoom on iPhone */
 button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
-.app{max-width:1280px;margin:0 auto;padding:14px 14px 40px}
+.app{max-width:1280px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 .card{background:var(--card);border:1px solid #dfe8ef;border-radius:22px;box-shadow:0 8px 22px #2a5a7a10;padding:18px}
 .hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 26px;border-radius:24px;border:1px solid #d9e6f1;background:linear-gradient(115deg,#fff,#f0f8ff 55%,#fff1ee);box-shadow:0 12px 30px #2a5a7a14}
 .badge{display:inline-block;background:#fff;border:1px solid #e3dccd;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
@@ -109,6 +109,10 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 /* phone on its side: same idea, so the board and the answer buttons fit on one short screen */
 @media(orientation:landscape) and (max-height:520px) and (min-width:560px) and (max-width:1099px){.play>.boardcol{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px;align-items:start}.boardcol>*{grid-column:2}.boardcol>.boardwrap{grid-column:1;grid-row:1/span 8;position:sticky;top:8px}.boardcol>.msg{margin-top:0}}
 /* big displays and projectors: scale the whole game up instead of leaving empty sides */
+/* any phone on its side (short screen): smaller title, level buttons and HUD so the room and its buttons fit; overlay cards fit the screen */
+@media(orientation:landscape) and (max-height:500px){.app .hero{padding:8px 16px}.app .toprow h2{font-size:20px}.app .lvrow{min-height:44px;padding:2px 2px 4px;margin-top:4px}.app .lv{min-width:40px;min-height:38px}
+ .app .hud{gap:6px;margin:5px 0;flex-wrap:nowrap}.app .stat{flex:0 0 auto;min-width:54px;padding:2px 7px}.app .stat b{font-size:17px}.app .stat small{font-size:10.5px}.app .goal{flex:1 1 auto;min-width:0;min-height:40px;padding:3px 10px;font-size:14px}
+ .app #practice{padding-top:8px;padding-bottom:8px}.app .ov{align-items:flex-start}.app .ov .box{max-height:calc(100dvh - 24px);padding:10px 14px}.app .ov .scene{max-height:84px;margin-bottom:4px}.app .ov .por{width:56px;height:56px}.app .ov h3{font-size:19px}}
 @media(min-width:1700px){.app{zoom:1.2}}@media(min-width:2200px){.app{zoom:1.5}}@media(min-width:3000px){.app{zoom:2}}
 .boardcol{min-width:0;max-width:520px;width:100%;margin:0 auto}
 .boardwrap{position:relative}
@@ -175,7 +179,7 @@ button.bx{font-family:inherit;color:inherit;cursor:pointer}.fixrow{cursor:defaul
 .log .empty{border-left-color:#e6e0d2;color:var(--muted)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "jour" "vid"}}
-@media(max-width:700px){.app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}
+@media(max-width:700px){.app{padding:10px max(10px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}
  #practice{padding:12px 10px}.toprow h2{font-size:21px}.stat{min-width:58px;padding:4px 6px;flex:1}.stat b{font-size:18px}.hud{gap:6px;margin:6px 0}
  .goal{font-size:14px;flex-basis:100%;min-height:50px}.goal .big{font-size:19px}.msg{font-size:13.5px;min-height:104px;max-height:200px}
  :root{--bx:clamp(30px,9.6vw,40px)}#board{padding:6px 6px 4px;gap:4px}.row{grid-template-columns:32px minmax(0,1fr)}.row .lab{font-size:14px}
@@ -790,8 +794,10 @@ function dueNote(r,ok){if(!r.parts.length)return;const k=r.parts[0].kind;J.due=J
 function renderLog(){$('log').innerHTML=S.log.length?S.log.slice(0,10).map(r=>`<li><b>${r.x.html}</b>${r.parts&&r.parts.length?r.parts.map(p=>RULES[p.rule][0]+' '+RULES[p.rule][1]).join(' + '):'✅ No mistake'}<small>${cfgText(r.x.Z,r.x.q)}</small></li>`).join(''):'<li class="empty">No rooms yet. Start inspecting!</li>'}
 
 /* ---------- overlays ---------- */
-const phone=()=>matchMedia('(max-width:700px)').matches,small=()=>phone()||innerHeight<560;
-function ovShow(html){$('ovBox').innerHTML=html;$('ov').classList.remove('hidden');ovFit();$('ladder').inert=true;$('actRow').inert=true;$('rulePick').inert=true;pause()}
+const phone=()=>matchMedia('(max-width:700px)').matches,small=()=>phone()||innerHeight<560,lands=()=>matchMedia('(orientation:landscape) and (max-height:500px)').matches;
+function ovShow(html){$('ovBox').innerHTML=html;$('ov').classList.remove('hidden');ovFit();
+ /* phone on its side: an end screen opened mid-game comes fully into view (not on the first screen of the page) */
+ if(lands()&&scrollY>120&&window.ddView)setTimeout(()=>{try{ddView.reveal($('boardwrap'),{block:'start'})}catch(e){}},30);$('ladder').inert=true;$('actRow').inert=true;$('rulePick').inert=true;pause()}
 function ovFit(){const bw=$('boardwrap');bw.style.minHeight=!$('ov').classList.contains('hidden')?Math.max($('board').offsetHeight,$('ovBox').offsetHeight+20)+'px':''}
 if(window.ResizeObserver)new ResizeObserver(ovFit).observe($('ovBox'));
 function ovHide(){$('ov').classList.add('hidden');$('boardwrap').style.minHeight='';$('ladder').inert=false;$('actRow').inert=false;$('rulePick').inert=false;if(!document.hidden)resume()}
@@ -864,7 +870,12 @@ function renderLv(){const L=curLevels();
  const on=$('lvRow').querySelector('.lv.on');if(on){const r=$('lvRow');r.scrollLeft=Math.max(0,on.offsetLeft-r.clientWidth/2)}}
 /* ---------- modes, course, panels ---------- */
 function leaveOK(){if(!(S.playing&&S.made>0))return true;if(leaveOK.t&&Date.now()-leaveOK.t<3500){leaveOK.t=0;return true}leaveOK.t=Date.now();toast('Tap again to leave this level.');return false}
-function goTop(){if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}
+function goTop(){if(window.ddView){const t=()=>lands()?$('hud'):$('practice');ddView.toQuestion(t(),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion(t(),{behavior:'auto'}),250)}}
+/* the phone turns mid-room: the round keeps going (nothing is rebuilt); bring the room or the open card back on screen once the new size settles */
+{let ori=innerWidth>innerHeight,rt=[];const show=()=>{ovFit();if(!window.ddView||(!S.playing&&$('ov').classList.contains('hidden')))return;
+  try{ddView.reveal(!$('ov').classList.contains('hidden')?$('boardwrap'):lands()?$('hud'):$('board'),{block:'start',behavior:'auto'})}catch(e){}};
+ const turn=()=>{const o=innerWidth>innerHeight;if(o===ori)return;ori=o;if(scrollY<120&&!S.playing)return;rt.forEach(clearTimeout);rt=[setTimeout(show,250),setTimeout(show,800)]};
+ addEventListener('resize',turn);addEventListener('orientationchange',()=>setTimeout(turn,60))}
 function buildModes(){const fresh=!J.xp&&!J.rooms;$('modes').innerHTML=GROUPS.map(g=>[g,MODES.filter(m=>m.group===g)]).filter(([,ms])=>ms.length).map(([g,ms],gi)=>`<div class="dd-mgroup" style="--n:${ms.length}"><h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ms.map(m=>`<button type="button" class="mode ${m.id===S.mode?'on':''}" aria-pressed="${m.id===S.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic art"><img src="assets/mode-${m.id==='learn'?'school':m.id}.webp" alt="" onerror="this.parentNode.classList.remove('art');this.parentNode.textContent='${m.icon}'"></span><b>${m.title}${fresh&&m===MODES[0]?'<span class="dd-start">Start here</span>':''}</b><small>${m.id==='stack'?levelsFor('stack',S.course).length+' levels: atoms, ions, exceptions':m.id==='daily'?dailyShort():m.short}</small></button>`).join('')+'</div>').join('');
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{if(!leaveOK())return;S.tryK='';S.mode=b.dataset.m;ui.mode=S.mode;saveUI();buildModes();startLevel(ui.lv[S.mode]||0);goTop()})}
 function buildCourses(){$('coursePick').innerHTML=COURSES.map(c=>`<button type="button" class="${c===S.course?'on':''}" aria-pressed="${c===S.course}" data-c="${c}">CHEM ${c}</button>`).join('');
