@@ -49,7 +49,7 @@ let fails = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fails++; console.log
         const p = S.left[0], k = p.rows === 'any' ? $('ladder').querySelector('.row').dataset.k : p.rows[0];
         await A(); rowEl(k).click(); await W(40);
         const b = $('rulePick').querySelector(`.pick[data-r="${p.rule}"]`); if (!b) return { ...log, err: 'no rule button ' + p.rule };
-        if (log.fastRule == null) { b.click(); log.fastRule = S.phase === 'rule' && !b.disabled; } /* a 2nd tap of a double tap on the row is ignored */
+        if (log.fastRule == null && performance.now() < S.armAt - 20) { b.click(); log.fastRule = S.phase === 'rule' && !b.disabled; } /* only counted when the tap lands inside the guard (a stalled machine can pass it) */ /* a 2nd tap of a double tap on the row is ignored */
         await A(); b.click(); await W(60);
         if (S.mode === 'rush') { log.auto = S.phase === 'done'; break; }   /* Rush fixes the room itself */
         if (S.phase !== 'fix') return { ...log, err: 'no fix step after the rule (' + S.phase + ')' };

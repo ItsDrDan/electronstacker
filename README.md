@@ -8,7 +8,8 @@ Every guest at the Orbital Hotel gets a room: an orbital diagram with at most on
 
 - Mistakes are made by `makeRoom(id, kind, rows)` in the CORE block. `faults(board, species)` is a separate check of every rule a board breaks; tools/check.js makes thousands of rooms and checks each breaks exactly its one rule, the fixed room is the hand-checked diagram, and nothing changes inside the noble-gas core.
 - Heavier atoms show their noble-gas core as a line under the diagram ("always right").
-- Deep links: `?course=1A|3A`, `?mode=learn|stack|rush`, `&level=N`. `?mute=1` silences sound.
+- Deep links: `?course=1A|3A`, `?mode=learn|stack|rush|daily`, `&level=N`, `?try=<room kind>` (three rooms of one kind, no lives: pauli, hundPair, hundSpin, aufbauJump, aufbauLow, d4s, count, ion4s, exc, ok, double, mag), `&present` (Present to class). Deep links open on the game card. `?mute=1` silences sound.
+- **vet.html**: Dr. Dan's vetting checklist for the Study Hub (https://itsdrdan.github.io/electronstacker/vet.html): one muted link per mode, lesson, level and room kind, a tick box beside each and a notes box (saved in that browser only). Rebuild it after changing lessons, levels or room kinds: `node tools/make-vet.js`.
 - Check: `node tools/check.js`. In the browser console, `audit()` plans every level 30 times and checks each room.
 
 Reuses: the configuration engine from Periodic Trends (`neutralCfg`, `ionCfg`, `cfgText`), the class method cards `econf.*` in `games/brand/methods.v1.js`, and `game-template.html` (tour, track, present, party, button standard). Structure follows Salt Mine.

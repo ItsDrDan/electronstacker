@@ -13,7 +13,7 @@
  Shared pieces: chemparse, tour.v2, track, present, icons, embed, party, methods.v1 (class method cards econf.*).
  Configuration engine: copied from periodictrends/index.html (ORD, EXC, neutralCfg, ionCfg, cfgText);
  tools/check.js keeps it in step and checks every configuration against a hand-checked list.
- Deep links: ?course=1A|3A&mode=learn|stack|rush|daily&level=N   (?mute=1 silences sound via embed.js)
+ Deep links: ?course=1A|3A&mode=learn|stack|rush|daily&level=N · ?try=<room kind> (3 rooms of one kind, for vet.html)   (?mute=1 silences sound via embed.js)
 ============================================================================ -->
 <title>Hotel Inspector! • ItsDrDan • CHEM 3A • 1A</title>
 <meta property="og:title" content="Hotel Inspector! Electron Configurations">
@@ -567,6 +567,7 @@ const S={mode:MODES.some(m=>m.id===ui.mode)?ui.mode:'learn',course:COURSES.inclu
  coreN:0,rows:null,gen:0,t0:Date.now(),log:[],cleanRun:0,lastSec:-1,last:'',scene:''};
 {const c=(params.get('course')||'').toUpperCase();if(COURSES.includes(c))S.course=c}
 if(MODES.some(m=>m.id===params.get('mode')))S.mode=params.get('mode');
+if(params.get('try')){S.tryK=params.get('try');S.mode='learn'}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
 function confetti(){if(RM)return;if(window.ddParty&&ddParty.celebrate())return;const c=['#ff7d73','#70b7e8','#8fd8c8','#f7c968','#b9a3e6'];for(let i=0;i<50;i++){const p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.background=c[i%5];p.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),3600)}}
 function sr(t){const e=$('sr');e.textContent='';setTimeout(()=>e.textContent=String(t).replace(/<[^>]+>/g,''),30)}
@@ -609,7 +610,7 @@ function renderWeak(){const rows=Object.keys(RS_NAME).filter(k=>J.rs[k]&&J.rs[k]
  $('weak').innerHTML=`<p class="wk"><b>📊 Your weak spot</b> <small>first try, last 10 tries</small></p>${rows.map(r=>`<div class="wr"><span>${RS_NAME[r.k][0]} ${RS_NAME[r.k][1]}</span><span class="wbar"><i style="width:${r.p}%;background:${r.p>=80?'#5fb77a':r.p>=60?'#f0b429':'#e07a6c'}"></i></span><b>${r.p}%</b><small>${medal(r.k)||r.n}</small></div>`).join('')}
  ${w?`<p class="wtip">Most missed: <b>${RS_NAME[w.k][1]}</b>.${L>=0?` <button type="button" class="dd-btn-quiet" id="weakGo">Practice: Lesson ${L+1} →</button>`:''}</p>`:rows.some(r=>r.n>=3)?'<p class="wtip">No weak spot yet: 80% or better on everything you’ve tried. 🎉</p>':''}`;
  if($('weakGo'))$('weakGo').onclick=()=>goLesson(L)}
-function goLesson(L){S.mode='learn';ui.mode='learn';saveUI();buildModes();startLevel(L);goTop()}
+function goLesson(L){S.tryK='';S.mode='learn';ui.mode='learn';saveUI();buildModes();startLevel(L);goTop()}
 function badgeCheck(){BADGES.forEach(([id,t,,ok])=>{if(!J.badges[id]&&ok(J)){J.badges[id]=1;toast('Badge earned: '+t)}});saveJ();renderJ();renderWeak()}
 function xp(n){const before=Math.floor(J.xp/100);J.xp+=n;if(Math.floor(J.xp/100)>before)toast('Level up!')}
 /* ---------- stats (track.js): one ddTrack per room ---------- */
@@ -726,7 +727,7 @@ function finishFix(auto,pts){const r=S.room,x=r.x;S.lock=false;S.left=[];if(auto
 /* ---------- write it (and, in CHEM 1A, unpaired electrons): questions about the fixed room ---------- */
 function afterFix(){const r=S.room,x=r.x,q=[];
  const c=configQ(r.id);if(c.options.length>=3){S.cfgShown=1;q.push({k:'cfg',q:`📝 Now write it: which configuration matches ${r.parts.length?'the fixed room':'this room'}?`,opts:c.options,ans:c.answer,why:c.why,whyNot:c.whyNot})}
- if(S.course==='1A'&&x.Z>2&&(r.parts.length>1||S.made%2===1)){const m=magQ(x);q.push({k:'mag',q:`🧲 Bonus: how many unpaired electrons does ${x.html} have?`,opts:m.opts,ans:m.ans,why:m.why,whyNot:m.whyNot})}
+ if(S.course==='1A'&&x.Z>2&&(r.parts.length>1||S.made%2===1||S.tryK==='mag')){const m=magQ(x);q.push({k:'mag',q:`🧲 Bonus: how many unpaired electrons does ${x.html} have?`,opts:m.opts,ans:m.ans,why:m.why,whyNot:m.whyNot})}
  S.quiz=q;if(!q.length)return roomDone(!S.missR&&!S.hinted&&!S.showed);nextQuiz()}
 function nextQuiz(){const z=S.quiz[0];S.phase='quiz';S.qTry=0;S.qAt=Date.now();const o=shuf(z.opts);
  $('rulePick').innerHTML=`<p class="rq">${z.q}</p><div class="picks cfgpicks">${o.map((t,i)=>`<button type="button" class="pick" data-i="${i}"><span class="rk">${i+1}</span><span class="rt">${t}</span></button>`).join('')}</div>`;
@@ -764,7 +765,7 @@ function rushRoom(){for(let t=0;t<60;t++){const id=pickR(S.def.pool);if(id===S.l
 function nextRoom(){if(!S.playing)return;S.lock=false;
  if(S.mode==='rush')return startRoom(rushRoom());
  S.qi++;if(S.qi>=S.queue.length)return win();startRoom(S.queue[S.qi])}
-function goal(){ptMark();const x=S.x;if(!x){const d=S.def;$('goal').innerHTML=d?`<span class="big">${S.mode==='rush'?'⏱️':S.mode==='daily'?'📅':S.mode==='learn'?'🎓':d.bonus?'🌗':'🛎️'}</span><span>${S.mode==='rush'?'Inspector Rush':S.mode==='daily'?'Daily Inspection · '+S.day:(S.mode==='learn'?'Lesson ':'Level ')+(S.lv+1)+': '+d.title}<br><small>Tap Start</small></span>`:'';return}
+function goal(){ptMark();const x=S.x;if(!x){const d=S.def;$('goal').innerHTML=d?`<span class="big">${S.mode==='rush'?'⏱️':S.mode==='daily'?'📅':S.mode==='learn'?'🎓':d.bonus?'🌗':'🛎️'}</span><span>${S.mode==='rush'?'Inspector Rush':S.mode==='daily'?'Daily Inspection · '+S.day:(d.id==='try'?'':(S.mode==='learn'?'Lesson ':'Level ')+(S.lv+1)+': ')+d.title}<br><small>Tap Start</small></span>`:'';return}
  const what=x.q?`${x.Z} ${x.q>0?'−':'+'} ${Math.abs(x.q)} = ${x.e} electrons`:`${x.e} electron${x.e===1?'':'s'}`;
  $('goal').innerHTML=`<span class="big">${x.html}</span><span>${cap1(x.name)}${S.room&&S.room.parts&&S.room.parts.length>1?' <span class="two">2 mistakes</span>':''}${S.room&&S.room.again?' <span class="two">🔁 again</span>':''}<br><small>${what}</small></span><span class="gp">${S.mode==='rush'?'✔ '+S.made:'Room '+(S.qi+1)+' / '+S.queue.length}</span>`}
 /* ---------- 📅 Daily Inspection: same rooms for everyone today, streak ---------- */
@@ -796,6 +797,13 @@ if(window.ResizeObserver)new ResizeObserver(ovFit).observe($('ovBox'));
 function ovHide(){$('ov').classList.add('hidden');$('boardwrap').style.minHeight='';$('ladder').inert=false;$('actRow').inert=false;$('rulePick').inert=false;if(!document.hidden)resume()}
 
 /* ---------- levels ---------- */
+/* ?try=<kind>: three rooms with one kind of mistake, no lives (vet.html opens each kind straight away) */
+const TRY={pauli:['⇅ Pauli: same spin in one box','econf.orbitalDiagram'],hundPair:['🏠 Hund: paired too soon','econf.orbitalDiagram'],hundSpin:['🏠 Hund: mixed spins','econf.orbitalDiagram'],
+ aufbauJump:['⬆️ Aufbau: skipped a subshell','econf.config'],aufbauLow:['⬆️ Aufbau: lower subshell not full','econf.config'],d4s:['⬆️ 4s before 3d','econf.config'],count:['🔢 Wrong electron count','econf.config'],
+ ion4s:['➖ Cation lost the wrong electrons (4s leave first)','econf.ions'],exc:['🌗 Exceptions: Cr and Cu','econf.exceptions'],ok:['✅ Rooms with no mistake','econf.orbitalDiagram'],
+ double:['🛎️ Two-mistake rooms','econf.orbitalDiagram'],mag:['🧲 Unpaired-electron bonus (CHEM 1A)','econf.orbitalDiagram']};
+function tryRooms(k){const ids=shuf([...new Set([...RUSH_POOL[S.course],...curLevels().concat(levelsFor('stack',S.course)).flatMap(l=>l.sp||l.pool||[])])].filter(id=>sp(id).Z>2)),out=[];
+ for(let t=0;t<3&&out.length<3;t++)for(const id of ids){if(out.length>=3)break;const R=rowsFor([id]);const r=k==='double'?makeDouble(id,R):k==='mag'?makeRoom(id,pickR(['ok','pauli','hundPair','count']),R):makeRoom(id,k,R);if(r)out.push(r)}return out}
 function curLevels(){return S.mode==='rush'||S.mode==='daily'?[]:levelsFor(S.mode,S.course)}
 function startLevel(idx){S.gen++;S.introOpen=false;S.playing=false;S.pauseAt=0;ovHide();const L=curLevels();
  if(S.mode==='rush'){S.def={id:'rush',title:'Inspector Rush',pool:RUSH_POOL[S.course]};S.queue=[]}
@@ -804,13 +812,13 @@ function startLevel(idx){S.gen++;S.introOpen=false;S.playing=false;S.pauseAt=0;o
  else{S.lv=Math.max(0,Math.min(idx||0,L.length-1));S.def=L[S.lv];const list=S.def.sp||S.def.pool;
   const ids=S.def.pool?shuf(list).slice(0,S.def.n||list.length):S.def.n?shuf(list.map((s,i)=>i)).slice(0,S.def.n).sort((a,b)=>a-b).map(i=>list[i]):list.slice();
   S.queue=planLevel(S.def,ids,1+Math.floor(Math.random()*(ids.length-1)));
-  ui.lv[S.mode]=S.lv;saveUI()}
+  if(S.tryK&&TRY[S.tryK]&&S.mode==='learn'){const t=TRY[S.tryK];S.def={id:'try',title:t[0],method:t[1],topic:'Vet',intro:['Three rooms of this kind. No lives.']};S.queue=tryRooms(S.tryK)}else{ui.lv[S.mode]=S.lv;saveUI()}}
  $('hLife').parentElement.classList.remove('hot');Object.assign(S,{cfgN:0,cfgOk:0,score:0,combo:0,miss:0,made:0,qi:-1,backs:0,lives:S.mode==='stack'?LIVES:Infinity,x:null,room:null,phase:'',coreN:0,cleanRun:0,lastSec:-1,last:''});
  const first=S.queue[0];buildLadder(rowsFor([first?first.id:'Ne']));S.B=emptyBoard();draw();goal();$('rulePick').innerHTML='';setAct();hud();renderLv();video();
  $('modeTitle').textContent=MODES.find(m=>m.id===S.mode).title;
  msg(S.mode==='rush'?'Inspect as many rooms as you can in 90 seconds.':'Tap <b>Start</b> when you’re ready.');intro()}
 function intro(){S.introOpen=true;const d=S.def,tail=S.mode==='learn'?mCard(d.method):'';let h;
- if(S.mode==='learn')h=`<p class="ovk">Lesson ${S.lv+1} of ${curLevels().length}${d.bonus?' · Bonus':''}</p><h3 id="ovT">${d.title}</h3><ul>${d.intro.map(p=>`<li>${p}</li>`).join('')}</ul><p class="tip" style="text-align:center">Guests: ${S.queue.map(r=>r.x.html).join(', ')}. No timer.</p>`;
+ if(S.mode==='learn')h=`<p class="ovk">${d.id==='try'?'One kind of room':`Lesson ${S.lv+1} of ${curLevels().length}${d.bonus?' · Bonus':''}`}</p><h3 id="ovT">${d.title}</h3><ul>${d.intro.map(p=>`<li>${p}</li>`).join('')}</ul><p class="tip" style="text-align:center">Guests: ${S.queue.map(r=>r.x.html).join(', ')}. No timer.</p>`;
  else if(S.mode==='daily'){const d0=J.daily[dk(S.day)],me=S.queue.find(r=>r.from);h=`<p class="ovk">Test yourself · ${S.day}</p><h3 id="ovT">📅 Daily Inspection</h3><p style="text-align:center;font-weight:800">Today’s ${DAILY_N} rooms: ${S.queue.filter(r=>!r.from).map(r=>r.x.html).join(', ')}${me?`<br>+ 🔁 ${me.x.html}: a kind of mistake you missed before`:''}</p><p>Everyone in CHEM ${S.course} gets the same ${DAILY_N} rooms today, and one has <b>two</b> mistakes. No lives, no timer: find it, name it, fix it, write it.</p><p style="text-align:center">${streakNow()?`🔥 Streak: <b>${streakNow()}</b> day${streakNow()===1?'':'s'}`:'🔥 Play today to start a streak.'}${d0?` · today’s best ${d0}`:''}</p>${weekDots()}`}
  else if(S.mode==='stack')h=`<p class="ovk">Level ${S.lv+1} of ${curLevels().length}${d.bonus?' · Bonus':''}</p><h3 id="ovT">${d.title}</h3><p style="text-align:center;font-weight:800">Inspect ${S.queue.length} rooms: ${S.queue.map(r=>r.x.html).join(', ')}</p><p>Most rooms have one mistake; at least one has none. Find it, name the rule, fix the room. ❤️ ${LIVES} lives: a wrong row or a wrong rule costs one (fixing is free).</p>`;
  else h=`<p class="ovk">Test yourself</p><h3 id="ovT">Inspector Rush</h3><p>⏱️ ${RUSH_SEC} seconds. Atoms and ions in a random mix, every kind of mistake, and some rooms with none. Find it and name the rule; Rush fixes the room for you.</p><p>Mistakes reset your combo. Best so far in CHEM ${S.course}: <b>${J.rushB[S.course]||0}</b>.</p>`;
@@ -830,6 +838,7 @@ function win(){S.playing=false;S.phase='';setAct();const d=S.def,st=stars(),L=cu
  if(S.mode==='daily'){const first=dailyDone();xp(first?25:5);badgeCheck();renderLv();buildModes();
   ovShow(`${ART('por-pair-cheer','por')}<p class="ovk">Daily Inspection · ${S.day}</p><h3 id="ovT">📅 All ${S.queue.length} rooms inspected</h3><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><div class="big">${S.score}</div><p style="text-align:center">${S.miss?`${S.miss} mistake${S.miss>1?'s':''}. `:'No mistakes! '}🔥 Streak: <b>${J.streak}</b> day${J.streak===1?'':'s'}${first?'':' (already counted today)'}.${J.freeze?' 🛎️ Late checkout ready.':''}</p>${weekDots()}${learned()}<p style="text-align:center">New rooms tomorrow${(J.due||[]).some(q=>q.c===S.course)?', and the kinds of mistakes you missed come back':''}. Until then, try <b>Inspection Levels</b> or <b>Inspector Rush</b>.</p><div class="row2"><button type="button" class="dd-btn" id="copyRes">📋 Copy my result</button><button type="button" class="dd-btn-quiet" id="again">↻ Play again</button></div>`);
   $('again').onclick=()=>startLevel(0);learnedWire();$('copyRes').onclick=()=>{const t=`🛎️ Hotel Inspector! Daily ${S.day} · CHEM ${S.course} · ${S.score} points · ${S.miss} mistake${S.miss===1?'':'s'} · 🔥 ${J.streak}-day streak`;try{navigator.clipboard.writeText(t).then(()=>toast('Copied: paste it for your class.'),()=>toast(t))}catch(e){toast(t)}};$('copyRes').focus({preventScroll:true});return}
+ if(d.id==='try'){xp(5);badgeCheck();ovShow(`<p class="ovk">One kind of room</p><h3 id="ovT">${d.title}</h3><div class="big">${S.score}</div>${learned()}<button type="button" class="dd-btn dd-wide" id="again">Another 3 rooms →</button>`);$('again').onclick=()=>startLevel(0);learnedWire();$('again').focus({preventScroll:true});return}
  if(S.mode==='learn')J.learn[d.id]=1;else J.stack[d.id]=Math.max(J.stack[d.id]||0,st);xp(S.mode==='learn'?20:10*st);badgeCheck();
  if(!last){ui.lv[S.mode]=S.lv+1;saveUI()}renderLv();
  const grad=S.mode==='learn'&&last&&!J.seen.graduate;if(grad){J.seen.graduate=1;saveJ()}
@@ -850,16 +859,16 @@ function renderLv(){const L=curLevels();
  if(S.mode==='daily'){$('lvRow').innerHTML=`<span class="tip" style="align-self:center">📅 ${today()} · CHEM ${S.course} · ${streakNow()?`🔥 ${streakNow()}-day streak`:'Start a streak today!'}${J.daily[dk(today())]!==undefined?` · today’s best ${J.daily[dk(today())]}`:''}</span>`;return}
  if(S.mode==='rush'){$('lvRow').innerHTML=`<span class="tip" style="align-self:center">⏱️ ${RUSH_SEC} seconds · best ${J.rushB[S.course]||0} · CHEM ${S.course} mix</span>`;return}
  $('lvRow').innerHTML=L.map((l,i)=>{const got=S.mode==='learn'?(J.learn[l.id]?'✓':''):(J.stack[l.id]?'★'.repeat(J.stack[l.id]):'');
-  return `<button type="button" class="lv ${i===S.lv?'on':''} ${l.bonus?'bonus':''}" aria-pressed="${i===S.lv}" data-i="${i}" title="${esc(l.title)}" aria-label="${S.mode==='learn'?'Lesson':'Level'} ${i+1}: ${esc(l.title)}${got?' (done)':''}">${l.bonus?'🌗':i+1}<small>${got}</small></button>`}).join('');
- $('lvRow').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{if(leaveOK())startLevel(+b.dataset.i)});
+  return `<button type="button" class="lv ${i===S.lv&&!(S.def&&S.def.id==='try')?'on':''} ${l.bonus?'bonus':''}" aria-pressed="${i===S.lv}" data-i="${i}" title="${esc(l.title)}" aria-label="${S.mode==='learn'?'Lesson':'Level'} ${i+1}: ${esc(l.title)}${got?' (done)':''}">${l.bonus?'🌗':i+1}<small>${got}</small></button>`}).join('');
+ $('lvRow').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{if(leaveOK()){S.tryK='';startLevel(+b.dataset.i)}});
  const on=$('lvRow').querySelector('.lv.on');if(on){const r=$('lvRow');r.scrollLeft=Math.max(0,on.offsetLeft-r.clientWidth/2)}}
 /* ---------- modes, course, panels ---------- */
 function leaveOK(){if(!(S.playing&&S.made>0))return true;if(leaveOK.t&&Date.now()-leaveOK.t<3500){leaveOK.t=0;return true}leaveOK.t=Date.now();toast('Tap again to leave this level.');return false}
 function goTop(){if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}
 function buildModes(){const fresh=!J.xp&&!J.rooms;$('modes').innerHTML=GROUPS.map(g=>[g,MODES.filter(m=>m.group===g)]).filter(([,ms])=>ms.length).map(([g,ms],gi)=>`<div class="dd-mgroup" style="--n:${ms.length}"><h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ms.map(m=>`<button type="button" class="mode ${m.id===S.mode?'on':''}" aria-pressed="${m.id===S.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic art"><img src="assets/mode-${m.id==='learn'?'school':m.id}.webp" alt="" onerror="this.parentNode.classList.remove('art');this.parentNode.textContent='${m.icon}'"></span><b>${m.title}${fresh&&m===MODES[0]?'<span class="dd-start">Start here</span>':''}</b><small>${m.id==='stack'?levelsFor('stack',S.course).length+' levels: atoms, ions, exceptions':m.id==='daily'?dailyShort():m.short}</small></button>`).join('')+'</div>').join('');
- $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{if(!leaveOK())return;S.mode=b.dataset.m;ui.mode=S.mode;saveUI();buildModes();startLevel(ui.lv[S.mode]||0);goTop()})}
+ $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{if(!leaveOK())return;S.tryK='';S.mode=b.dataset.m;ui.mode=S.mode;saveUI();buildModes();startLevel(ui.lv[S.mode]||0);goTop()})}
 function buildCourses(){$('coursePick').innerHTML=COURSES.map(c=>`<button type="button" class="${c===S.course?'on':''}" aria-pressed="${c===S.course}" data-c="${c}">CHEM ${c}</button>`).join('');
- $('coursePick').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(S.course===b.dataset.c||!leaveOK())return;S.course=b.dataset.c;ui.course=S.course;saveUI();buildCourses();buildModes();startLevel(S.mode==='rush'?0:Math.min(S.lv,curLevels().length-1))})}
+ $('coursePick').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(S.course===b.dataset.c||!leaveOK())return;S.tryK='';S.course=b.dataset.c;ui.course=S.course;saveUI();buildCourses();buildModes();startLevel(S.mode==='rush'?0:Math.min(S.lv,curLevels().length-1))})}
 const mmss=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 function video(){const d=S.def||{},v=VIDEO_FOR[/Exception|Row|Cation|Anion|4s/.test(d.topic||'')?'cfg':'orb'];const src=`https://www.youtube.com/embed/${v[0]}?start=${v[1]}&rel=0`;
  $('vidCard').innerHTML=`<small>🎯 Matched to this level</small><b>${esc(v[2])}</b><div class="tip">Starts at ${mmss(v[1])}</div>`;
@@ -912,8 +921,10 @@ buildCourses();buildModes();renderJ();renderWeak();renderLog();renderRef();
 {const L=curLevels(),pl=parseInt(params.get('level'),10);startLevel(pl>0?Math.min(pl,L.length||1)-1:(ui.lv[S.mode]||0))}
 S.booted=1;S.vd=today();
 requestAnimationFrame(loop);
-addEventListener('load',()=>{renderRef();if(S.introOpen&&!ovClosed()&&!S.playing)intro()});
-if(window.ddTour)ddTour.init({id:'electronstacker',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!J.xp&&!J.rooms&&!params.get('mode')});
+addEventListener('load',()=>{renderRef();if(S.introOpen&&!ovClosed()&&!S.playing)intro();
+ /* a deep link (vet.html, Canvas) opens on the game card, not the top of the page */
+ if((params.get('mode')||params.get('try')||params.get('level'))&&!params.has('present'))setTimeout(goTop,150)});
+if(window.ddTour)ddTour.init({id:'electronstacker',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!J.xp&&!J.rooms&&!params.get('mode')&&!params.get('try')});
 /* 📺 Present to class (present.js): ?present or Shift+P sends questions to the Final Boss Class Game. Every other one is a room on the
    projector ("which rule does this room break?", inline-styled diagram so it looks the same on phones); the rest are "pick the configuration". */
 function roomHTML(r){const R=rowsFor([r.id]),N=autoCore(r.x.Z),box='display:inline-flex;align-items:center;justify-content:center;width:1.9em;height:1.7em;margin:0 .12em;border:2px solid #7f9cc0;border-radius:6px;background:#fff;font-weight:900;font-size:1em;line-height:1',
